@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mon.alimotion — Espace Personnel</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=DM+Sans:wght@300;400;500;600&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--paper:#F9F6F0;--paper2:#F2EDE3;--forest:#2D5016;--forest-mid:#3D6B20;--forest-light:#6A9B3A;--forest-pale:#C8DDB0;--forest-wash:#E8F0DC;--ink:#1A1208;--ink-soft:#5C4A2A;--ink-faint:#9A8870;--warm:#C4784E;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;font-size:16px;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");}
+
+/* LOGIN */
+#screen-login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative;z-index:1;background:radial-gradient(ellipse at 15% 85%,rgba(45,80,22,.06) 0%,transparent 50%),radial-gradient(ellipse at 85% 15%,rgba(106,155,58,.05) 0%,transparent 50%),var(--paper);}
+#screen-login::before{content:'';position:fixed;top:0;left:0;width:220px;height:220px;pointer-events:none;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%232D5016' stroke-width='1.2' opacity='0.18'%3E%3Cellipse cx='60' cy='80' rx='28' ry='14' transform='rotate(-30 60 80)'/%3E%3Cline x1='60' y1='80' x2='60' y2='150'/%3E%3Cellipse cx='90' cy='60' rx='22' ry='11' transform='rotate(20 90 60)'/%3E%3Cline x1='90' y1='60' x2='90' y2='150'/%3E%3Cellipse cx='30' cy='55' rx='18' ry='9' transform='rotate(-45 30 55)'/%3E%3Cline x1='30' y1='55' x2='30' y2='150'/%3E%3C/g%3E%3C/svg%3E") no-repeat top left;}
+.login-card{background:white;border-radius:3px;padding:48px 44px 44px;max-width:420px;width:100%;position:relative;z-index:1;box-shadow:2px 3px 0 rgba(0,0,0,.04),4px 6px 0 rgba(0,0,0,.03),0 20px 60px rgba(45,80,22,.10);animation:fadeUp .6s ease;}
+.login-card::before{content:'';position:absolute;top:-8px;left:32px;width:80px;height:16px;background:repeating-linear-gradient(90deg,rgba(74,122,58,.35) 0,rgba(74,122,58,.22) 8px,rgba(127,175,98,.28) 8px,rgba(127,175,98,.18) 16px);border-top:1px solid rgba(74,122,58,.4);border-bottom:1px solid rgba(74,122,58,.4);transform:rotate(-.5deg);}
+.login-card::after{content:'';position:absolute;top:-8px;right:48px;width:55px;height:16px;background:repeating-linear-gradient(90deg,rgba(45,80,22,.28) 0,rgba(45,80,22,.15) 10px,rgba(106,155,58,.22) 10px,rgba(106,155,58,.12) 20px);border-top:1px solid rgba(45,80,22,.35);border-bottom:1px solid rgba(45,80,22,.35);transform:rotate(.8deg);}
+.brand-tag{font-family:'Caveat',cursive;font-size:16px;letter-spacing:2px;color:var(--forest-mid);margin-bottom:4px;display:block;}
+.brand-title{font-family:'Lora',serif;font-size:42px;font-weight:400;color:var(--ink);line-height:1;margin-bottom:3px;}
+.brand-title span{color:var(--forest);}
+.brand-by{font-family:'Caveat',cursive;font-size:17px;color:var(--ink-soft);margin-bottom:32px;}
+.login-divider{width:40px;height:2px;background:var(--forest-pale);margin:0 0 24px;}
+.login-card h2{font-family:'Lora',serif;font-size:26px;font-weight:400;color:var(--ink);margin-bottom:6px;}
+.login-card>p{font-family:'Caveat',cursive;font-size:17px;color:var(--ink-faint);margin-bottom:24px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-family:'Caveat',cursive;font-size:15px;color:var(--forest);margin-bottom:5px;}
+.field input{width:100%;padding:13px 14px;border:none;border-bottom:2px solid var(--forest-pale);background:transparent;font-family:'DM Sans',sans-serif;font-size:16px;color:var(--ink);outline:none;transition:border-color .2s;}
+.field input:focus{border-color:var(--forest);}
+.btn-main{width:100%;padding:14px;background:var(--forest);color:white;border:none;font-family:'Caveat',cursive;font-size:18px;letter-spacing:1px;cursor:pointer;transition:all .2s;margin-top:8px;clip-path:polygon(0 0,100% 0,100% 85%,97% 100%,0 100%);}
+.btn-main:hover{background:var(--forest-mid);}
+.login-note{margin-top:14px;font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);}
+.login-switch{margin-top:16px;font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);}
+.login-switch a{color:var(--forest);cursor:pointer;text-decoration:underline;}
+
+/* ADMIN */
+.admin-fiche{display:none;position:fixed;inset:0;background:var(--paper);z-index:150;overflow-y:auto;}
+.admin-fiche.open{display:block;}
+.fiche-header{background:var(--forest);padding:16px 32px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:10;}
+.fiche-back{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:white;padding:7px 16px;font-family:'Caveat',cursive;font-size:15px;cursor:pointer;}
+.fiche-title{font-family:'Lora',serif;font-size:20px;color:white;}
+.fiche-title span{color:var(--forest-pale);}
+.fiche-save{background:white;border:none;color:var(--forest);padding:8px 20px;font-family:'Caveat',cursive;font-size:16px;cursor:pointer;margin-left:auto;font-weight:600;}
+.fiche-body{max-width:820px;margin:0 auto;padding:36px 24px;}
+.fiche-section{background:white;border:1px solid rgba(45,80,22,.10);padding:24px 28px;margin-bottom:20px;position:relative;}
+.fiche-section::before{content:'';position:absolute;top:-7px;left:20px;width:55px;height:14px;background:repeating-linear-gradient(90deg,rgba(74,122,58,.3) 0,rgba(74,122,58,.16) 8px,rgba(127,175,98,.24) 8px,rgba(127,175,98,.14) 16px);border-top:1px solid rgba(74,122,58,.35);border-bottom:1px solid rgba(74,122,58,.35);}
+.fiche-section-title{font-family:'Caveat',cursive;font-size:13px;letter-spacing:2px;color:var(--forest);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.fiche-field{margin-bottom:14px;}
+.fiche-field:last-child{margin-bottom:0;}
+.fiche-field label{display:block;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink-soft);margin-bottom:6px;}
+.fiche-field input,.fiche-field textarea{width:100%;padding:10px 14px;border:none;border-bottom:1.5px solid var(--forest-pale);background:var(--paper);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:border-color .2s;}
+.fiche-field textarea{min-height:80px;resize:vertical;border:1.5px solid var(--forest-pale);line-height:1.6;}
+.fiche-field input:focus,.fiche-field textarea:focus{border-color:var(--forest);}
+.fiche-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.fiche-tag{padding:7px 14px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);cursor:pointer;transition:all .15s;background:transparent;}
+.fiche-tag.selected{background:var(--forest);color:white;border-color:var(--forest);}
+.fiche-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:600px){.fiche-2col{grid-template-columns:1fr;}}
+.admin-header{background:var(--forest);padding:18px 40px;display:flex;align-items:center;justify-content:space-between;}
+.admin-header .ah-brand{font-family:'Lora',serif;font-size:20px;color:white;}
+.admin-header .ah-brand span{color:var(--forest-pale);}
+.admin-header .ah-tag{font-family:'Caveat',cursive;font-size:14px;color:rgba(255,255,255,.55);}
+.admin-logout{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:white;padding:7px 16px;font-family:'Caveat',cursive;font-size:14px;cursor:pointer;}
+.admin-tabs{display:flex;border-bottom:2px solid var(--forest-pale);margin-bottom:32px;}
+.admin-tab{padding:10px 22px;font-family:'Caveat',cursive;font-size:16px;color:var(--ink-faint);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s;}
+.admin-tab.active{color:var(--forest);border-bottom-color:var(--forest);}
+.admin-tab-content{display:none;}
+.admin-tab-content.active{display:block;}
+.admin-body{max-width:900px;margin:0 auto;padding:40px 24px;}
+.admin-section{margin-bottom:48px;}
+.section-label{display:inline-block;font-family:'Caveat',cursive;font-size:12px;letter-spacing:2px;color:var(--forest);background:var(--forest-wash);padding:3px 10px;margin-bottom:6px;}
+.admin-section h2{font-family:'Lora',serif;font-size:24px;font-weight:400;color:var(--ink);margin-bottom:4px;}
+.admin-section>p{font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);margin-bottom:20px;}
+.create-form{background:white;border:1px solid rgba(45,80,22,.12);padding:28px;position:relative;box-shadow:2px 3px 0 rgba(0,0,0,.04);}
+.create-form::before{content:'';position:absolute;top:-7px;left:20px;width:60px;height:14px;background:repeating-linear-gradient(90deg,rgba(74,122,58,.32) 0,rgba(74,122,58,.18) 8px,rgba(127,175,98,.25) 8px,rgba(127,175,98,.15) 16px);border-top:1px solid rgba(74,122,58,.38);border-bottom:1px solid rgba(74,122,58,.38);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.form-row.single{grid-template-columns:1fr;}
+.form-field label{display:block;font-family:'Caveat',cursive;font-size:13px;color:var(--forest);margin-bottom:5px;}
+.form-field input,.form-field textarea{width:100%;padding:10px 12px;border:none;border-bottom:1.5px solid var(--forest-pale);background:var(--paper);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);outline:none;}
+.form-field textarea{min-height:80px;resize:vertical;line-height:1.6;border:1.5px solid var(--forest-pale);}
+.btn-create{padding:11px 26px;background:var(--forest);color:white;border:none;font-family:'Caveat',cursive;font-size:16px;cursor:pointer;}
+.clients-grid{display:grid;gap:10px;}
+.client-card{background:white;padding:18px 22px;border:1px solid rgba(45,80,22,.10);display:flex;align-items:center;gap:14px;position:relative;}
+.client-card.has-unread::before{content:'';position:absolute;top:12px;right:12px;width:8px;height:8px;border-radius:50%;background:var(--warm);}
+.cc-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--forest-light),var(--forest));display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;font-size:20px;color:white;flex-shrink:0;}
+.cc-info{flex:1;}
+.cc-name{font-family:'Lora',serif;font-size:15px;color:var(--ink);}
+.cc-code{font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);}
+.cc-progress{font-family:'Caveat',cursive;font-size:13px;color:var(--forest-mid);margin-top:2px;}
+.cc-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-sm{padding:6px 12px;font-family:'Caveat',cursive;font-size:13px;cursor:pointer;border:1.5px solid rgba(45,80,22,.25);background:transparent;color:var(--forest);transition:all .2s;}
+.btn-sm:hover{background:var(--forest-wash);}
+.btn-sm.primary{background:var(--forest);color:white;border-color:var(--forest);}
+.success-banner{background:var(--forest-wash);border-left:3px solid var(--forest);padding:14px 18px;margin-top:14px;display:none;}
+.success-banner.show{display:block;animation:fadeUp .3s ease;}
+.success-banner p{font-family:'Caveat',cursive;font-size:14px;color:var(--forest);}
+.success-banner strong{font-size:18px;letter-spacing:3px;font-family:'DM Sans',sans-serif;}
+
+/* ADMIN CHAT */
+.admin-chat-layout{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 200px);background:white;border:1px solid rgba(45,80,22,.12);}
+.chat-list{border-right:1px solid rgba(45,80,22,.1);overflow-y:auto;}
+.chat-list-header{padding:14px 16px;border-bottom:1px solid rgba(45,80,22,.08);font-family:'Caveat',cursive;font-size:13px;letter-spacing:1px;color:var(--forest);}
+.chat-list-item{padding:12px 16px;cursor:pointer;border-bottom:1px solid rgba(45,80,22,.06);transition:background .15s;position:relative;}
+.chat-list-item:hover{background:var(--forest-wash);}
+.chat-list-item.active{background:var(--forest-wash);border-left:3px solid var(--forest);}
+.cli-name{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink);}
+.cli-preview{font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
+.cli-unread{position:absolute;top:12px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--warm);}
+.chat-main{display:flex;flex-direction:column;}
+.chat-header{padding:12px 18px;border-bottom:1px solid rgba(45,80,22,.08);display:flex;align-items:center;gap:10px;}
+.chat-header-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--forest-light),var(--forest));display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;font-size:16px;color:white;flex-shrink:0;}
+.chat-header-name{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--ink);}
+.chat-header-sub{font-family:'Caveat',cursive;font-size:12px;color:var(--ink-faint);}
+.chat-messages{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:9px;background:var(--paper);}
+.chat-empty{display:flex;align-items:center;justify-content:center;height:100%;font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);text-align:center;}
+.chat-input-area{padding:12px 14px;border-top:1px solid rgba(45,80,22,.08);display:flex;gap:10px;align-items:flex-end;}
+.chat-input-area textarea{flex:1;padding:9px 13px;border:1.5px solid var(--forest-pale);background:white;font-family:'Caveat',cursive;font-size:15px;color:var(--ink);outline:none;resize:none;min-height:40px;max-height:90px;line-height:1.5;transition:border-color .2s;}
+.chat-input-area textarea:focus{border-color:var(--forest);}
+.btn-send{padding:11px 20px;background:var(--forest);color:white;border:none;font-family:'Caveat',cursive;font-size:17px;cursor:pointer;}
+.no-chat-selected{display:flex;align-items:center;justify-content:center;height:100%;font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);}
+
+/* MSG BUBBLES */
+.msg{display:flex;flex-direction:column;max-width:68%;}
+.msg.from-client{align-self:flex-start;align-items:flex-start;}
+.msg.from-lucie{align-self:flex-end;align-items:flex-end;}
+.msg-bubble{padding:10px 14px;font-family:'Caveat',cursive;font-size:17px;line-height:1.55;}
+.msg.from-client .msg-bubble{background:white;border:1px solid rgba(45,80,22,.12);color:var(--ink);border-radius:2px 14px 14px 14px;box-shadow:1px 2px 0 rgba(0,0,0,.03);}
+.msg.from-lucie .msg-bubble{background:var(--forest);color:white;border-radius:14px 2px 14px 14px;}
+.msg-time{font-family:'Caveat',cursive;font-size:11px;color:var(--ink-faint);margin-top:3px;padding:0 4px;}
+.msg-date-sep{align-self:center;font-family:'Caveat',cursive;font-size:12px;color:var(--ink-faint);background:var(--paper2);padding:3px 12px;border-radius:20px;margin:4px 0;}
+
+/* CLIENT APP */
+#screen-app{display:none;min-height:100vh;position:relative;z-index:1;}
+.app-layout{display:flex;min-height:100vh;}
+.sidebar{width:260px;background:var(--forest);padding:24px 12px;position:fixed;height:100vh;overflow-y:auto;display:flex;flex-direction:column;}
+.sidebar::before{content:'';position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='600' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");z-index:0;}
+.sb-brand{padding:0 8px;margin-bottom:28px;position:relative;z-index:1;}
+.sb-logo{font-family:'Caveat',cursive;font-size:12px;letter-spacing:3px;color:rgba(255,255,255,.5);margin-bottom:2px;}
+.sb-name{font-family:'Lora',serif;font-size:20px;color:white;}
+.sb-name span{color:var(--forest-pale);}
+.sb-brand::after{content:'';position:absolute;top:-10px;left:-2px;right:-2px;height:12px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0,rgba(255,255,255,.08) 10px,rgba(255,255,255,.14) 10px,rgba(255,255,255,.06) 20px);border-top:1px solid rgba(255,255,255,.2);border-bottom:1px solid rgba(255,255,255,.2);}
+.sb-lbl{font-family:'Caveat',cursive;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.35);padding:0 8px;margin:16px 0 4px;position:relative;z-index:1;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:10px 10px;cursor:pointer;font-family:'Caveat',cursive;font-size:17px;color:rgba(255,255,255,.65);transition:all .2s;margin-bottom:1px;position:relative;z-index:1;border-left:2px solid transparent;}
+.nav-item:hover{color:white;background:rgba(255,255,255,.08);border-left-color:var(--forest-pale);}
+.nav-item.active{color:white;background:rgba(255,255,255,.12);border-left:2px solid var(--forest-pale);}
+.ni-num{width:22px;height:22px;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.5);font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'DM Sans',sans-serif;}
+.nav-item.active .ni-num{border-color:var(--forest-pale);color:white;}
+.nav-item.exo-done .ni-num{background:var(--forest-light);border-color:var(--forest-light);color:white;}
+.nav-item.exo-locked{opacity:.35;cursor:not-allowed;}
+.nav-item.exo-locked:hover{background:transparent;border-left-color:transparent;}
+.nav-unread{width:7px;height:7px;border-radius:50%;background:var(--warm);margin-left:auto;flex-shrink:0;}
+.sb-footer{margin-top:auto;padding:14px 8px;border-top:1px solid rgba(255,255,255,.1);position:relative;z-index:1;}
+.user-chip{display:flex;align-items:center;gap:9px;}
+.u-av{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;font-size:16px;color:white;flex-shrink:0;}
+.u-name{font-family:'Caveat',cursive;font-size:15px;color:white;}
+.u-tag{font-family:'Caveat',cursive;font-size:12px;color:rgba(255,255,255,.45);}
+.btn-logout{margin-top:10px;width:100%;padding:7px;background:transparent;border:1px solid rgba(255,255,255,.2);font-family:'Caveat',cursive;font-size:13px;color:rgba(255,255,255,.5);cursor:pointer;}
+.btn-logout:hover{border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.8);}
+
+.app-main{margin-left:260px;flex:1;padding:40px 48px;max-width:calc(100vw - 260px);min-height:100vh;background:var(--paper);}
+.app-main::before{content:'';position:fixed;inset:0;left:260px;pointer-events:none;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='500' height='500' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");}
+.page{display:none;animation:fadeUp .3s ease;position:relative;z-index:1;}
+.page.active{display:block;}
+
+.ph{margin-bottom:28px;}
+.ph-washi{display:inline-block;background:repeating-linear-gradient(90deg,rgba(74,122,58,.28) 0,rgba(74,122,58,.16) 9px,rgba(127,175,98,.22) 9px,rgba(127,175,98,.12) 18px);border-top:1px solid rgba(74,122,58,.35);border-bottom:1px solid rgba(74,122,58,.35);padding:2px 14px;font-family:'Caveat',cursive;font-size:12px;letter-spacing:2px;color:var(--forest);margin-bottom:6px;transform:rotate(-.5deg);display:inline-block;}
+.ph h1{font-family:'Lora',serif;font-size:clamp(24px,3.5vw,36px);font-weight:400;color:var(--ink);line-height:1.15;}
+.ph h1 span{color:var(--forest);}
+.ph p{margin-top:8px;font-family:'Caveat',cursive;font-size:18px;color:var(--ink-soft);line-height:1.6;max-width:500px;}
+
+/* DASHBOARD */
+.protocol-card{background:white;border:1px solid rgba(45,80,22,.12);padding:24px 28px;margin-bottom:20px;position:relative;box-shadow:2px 3px 0 rgba(0,0,0,.04);}
+.protocol-card::before{content:'';position:absolute;top:-9px;left:24px;width:90px;height:18px;background:repeating-linear-gradient(90deg,rgba(45,80,22,.3) 0,rgba(45,80,22,.18) 10px,rgba(74,122,58,.25) 10px,rgba(74,122,58,.15) 20px);border-top:1px solid rgba(45,80,22,.35);border-bottom:1px solid rgba(45,80,22,.35);transform:rotate(-.8deg);}
+.pc-tag{font-family:'Caveat',cursive;font-size:12px;letter-spacing:2px;color:var(--forest);margin-bottom:6px;}
+.pc-text{font-family:'Caveat',cursive;font-size:16px;color:var(--ink-soft);line-height:1.7;}
+.pc-axes{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+.pc-axe{padding:3px 10px;background:var(--forest-wash);border:1px solid rgba(45,80,22,.2);font-family:'Caveat',cursive;font-size:13px;color:var(--forest);}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px;}
+.stat{background:white;padding:16px 18px;border:1px solid rgba(45,80,22,.10);}
+.stat-icon{font-size:18px;margin-bottom:6px;}
+.stat-val{font-family:'Lora',serif;font-size:24px;font-weight:400;color:var(--ink);line-height:1;}
+.stat-lbl{font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);margin-top:2px;}
+.pbar{height:3px;background:var(--forest-pale);margin-top:8px;overflow:hidden;}
+.pbar-fill{height:100%;background:linear-gradient(90deg,var(--forest-light),var(--forest));transition:width 1s ease;}
+.next-card{background:var(--forest);padding:18px 22px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .2s;position:relative;overflow:hidden;}
+.next-card::before{content:'';position:absolute;top:-6px;right:40px;width:70px;height:14px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.1) 9px,rgba(255,255,255,.15) 9px,rgba(255,255,255,.07) 18px);border-top:1px solid rgba(255,255,255,.25);border-bottom:1px solid rgba(255,255,255,.25);}
+.next-card:hover{transform:translateY(-2px);}
+.nc-icon{font-size:26px;flex-shrink:0;}
+.nc-tag{font-family:'Caveat',cursive;font-size:11px;letter-spacing:2px;color:rgba(255,255,255,.5);margin-bottom:2px;}
+.nc-title{font-family:'Lora',serif;font-size:16px;color:white;}
+.nc-arrow{margin-left:auto;font-size:16px;color:rgba(255,255,255,.35);}
+
+/* EXO */
+.phase-hdr{font-family:'Caveat',cursive;font-size:17px;color:var(--forest);margin:20px 0 7px;display:flex;align-items:center;gap:10px;}
+.phase-hdr::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--forest-pale),transparent);}
+.exo-row{background:white;border:1px solid rgba(45,80,22,.10);padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;margin-bottom:5px;}
+.exo-row:hover:not(.exo-row-locked){border-color:rgba(45,80,22,.3);transform:translateX(4px);}
+.exo-row-locked{opacity:.4;cursor:not-allowed;}
+.exo-row-done{border-left:3px solid var(--forest-light);background:var(--forest-wash);}
+.exo-n{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--ink-faint);border:1.5px solid var(--forest-pale);flex-shrink:0;}
+.exo-row-done .exo-n{background:var(--forest-light);border-color:var(--forest-light);color:white;}
+.exo-row-active .exo-n{background:var(--forest);border-color:var(--forest);color:white;}
+.exo-info{flex:1;}
+.exo-title{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--ink);}
+.exo-desc{font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);margin-top:1px;}
+.exo-bdg{font-family:'Caveat',cursive;font-size:12px;padding:3px 9px;flex-shrink:0;}
+.bdg-done{background:var(--forest-wash);color:var(--forest);border:1px solid rgba(45,80,22,.2);}
+.bdg-next{background:#FDF0E8;color:var(--warm);border:1px solid rgba(196,120,78,.2);}
+.bdg-todo{background:var(--paper2);color:var(--ink-faint);border:1px solid rgba(0,0,0,.08);}
+.bdg-lock{background:var(--paper2);color:#C0B8B0;border:1px solid rgba(0,0,0,.06);}
+
+/* EXO DETAIL */
+.exo-detail{max-width:640px;}
+.back-btn{background:none;border:none;font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);cursor:pointer;padding:0;margin-bottom:20px;display:flex;align-items:center;gap:5px;}
+.back-btn:hover{color:var(--forest);}
+.exo-hdr{margin-bottom:20px;}
+.exo-num-badge{display:inline-block;font-family:'Caveat',cursive;font-size:12px;letter-spacing:2px;color:var(--forest);background:var(--forest-wash);border:1px solid rgba(45,80,22,.2);padding:3px 10px;margin-bottom:8px;}
+.exo-hdr h2{font-family:'Lora',serif;font-size:24px;font-weight:400;color:var(--ink);}
+.exo-hdr p{font-family:'Caveat',cursive;font-size:15px;color:var(--ink-soft);margin-top:6px;line-height:1.6;}
+.q-list{display:flex;flex-direction:column;gap:12px;margin-bottom:18px;}
+.q-item{background:white;border:1px solid rgba(45,80,22,.10);padding:14px 16px;position:relative;}
+.q-item::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent,transparent 27px,rgba(45,80,22,.04) 27px,rgba(45,80,22,.04) 28px);top:42px;}
+.q-item label{display:block;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--ink);margin-bottom:7px;line-height:1.5;position:relative;z-index:1;}
+.q-item textarea{width:100%;min-height:80px;padding:5px 0;border:none;background:transparent;font-family:'Caveat',cursive;font-size:18px;color:var(--ink);outline:none;resize:vertical;line-height:1.75;position:relative;z-index:1;}
+.q-item textarea::placeholder{color:var(--ink-faint);}
+.ai-box{display:none;margin-top:14px;}
+.ai-box.show{display:block;animation:fadeUp .4s ease;}
+.ai-paper{background:white;border:1px solid rgba(45,80,22,.12);padding:16px 18px;position:relative;}
+.ai-paper::before{content:'';position:absolute;top:-8px;left:16px;width:50px;height:16px;background:repeating-linear-gradient(90deg,rgba(45,80,22,.28) 0,rgba(45,80,22,.15) 8px,rgba(74,122,58,.22) 8px,rgba(74,122,58,.12) 16px);border-top:1px solid rgba(45,80,22,.32);border-bottom:1px solid rgba(45,80,22,.32);transform:rotate(.8deg);}
+.ai-lbl{font-family:'Caveat',cursive;font-size:12px;letter-spacing:2px;color:var(--forest);margin-bottom:7px;}
+.ai-txt{font-family:'Caveat',cursive;font-size:18px;color:var(--ink);line-height:1.8;}
+.exo-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+.btn-lucie{padding:13px 26px;background:var(--forest);color:white;border:none;font-family:'Caveat',cursive;font-size:18px;cursor:pointer;transition:all .2s;}
+.btn-lucie:hover{background:var(--forest-mid);}
+.btn-lucie:disabled{opacity:.5;cursor:not-allowed;}
+.btn-done{padding:13px 26px;background:transparent;border:1.5px solid rgba(45,80,22,.3);font-family:'Caveat',cursive;font-size:18px;color:var(--forest);cursor:pointer;transition:all .2s;}
+.btn-done:hover{background:var(--forest-wash);}
+
+/* ── GUIDE 9 SEMAINES ── */
+.guide-grid{display:grid;gap:10px;}
+.semaine-row{background:white;border:1px solid rgba(45,80,22,.10);padding:16px 20px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s;position:relative;}
+.semaine-row:hover:not(.s-locked){border-color:rgba(45,80,22,.3);transform:translateX(4px);}
+.semaine-row.s-locked{opacity:.4;cursor:not-allowed;}
+.semaine-row.s-done{border-left:3px solid var(--forest-light);background:var(--forest-wash);}
+.s-num{width:42px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid var(--forest-pale);flex-shrink:0;}
+.s-num span{font-family:'Caveat',cursive;font-size:10px;color:var(--ink-faint);letter-spacing:1px;}
+.s-num strong{font-family:'Lora',serif;font-size:18px;color:var(--ink);line-height:1;}
+.semaine-row.s-done .s-num{background:var(--forest-light);border-color:var(--forest-light);}
+.semaine-row.s-done .s-num span,.semaine-row.s-done .s-num strong{color:white;}
+.semaine-row.s-active .s-num{background:var(--forest);border-color:var(--forest);}
+.semaine-row.s-active .s-num span,.semaine-row.s-active .s-num strong{color:white;}
+.s-info{flex:1;}
+.s-title{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink);}
+.s-desc{font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);margin-top:2px;}
+.s-bdg{font-family:'Caveat',cursive;font-size:12px;padding:3px 9px;flex-shrink:0;}
+
+/* GUIDE DETAIL */
+.guide-detail{max-width:700px;}
+.guide-section{background:white;border:1px solid rgba(45,80,22,.10);padding:22px 24px;margin-bottom:14px;position:relative;}
+.guide-section-label{display:inline-block;font-family:'Caveat',cursive;font-size:11px;letter-spacing:2px;color:var(--forest);background:var(--forest-wash);border:1px solid rgba(45,80,22,.15);padding:2px 9px;margin-bottom:10px;}
+.guide-section h3{font-family:'Lora',serif;font-size:20px;font-weight:400;color:var(--ink);margin-bottom:12px;}
+.guide-body{font-family:'Caveat',cursive;font-size:18px;color:var(--ink-soft);line-height:1.85;}
+.guide-body p{margin-bottom:12px;}
+.guide-body strong{color:var(--ink);font-weight:600;}
+.guide-body .highlight{background:var(--forest-wash);border-left:3px solid var(--forest-light);padding:10px 14px;margin:12px 0;font-size:15px;}
+.guide-body ul{padding-left:18px;margin:10px 0;}
+.guide-body ul li{margin-bottom:6px;}
+.guide-body .tip-box{background:var(--paper2);border:1px solid rgba(45,80,22,.15);padding:12px 16px;margin:12px 0;}
+.guide-body .tip-box strong{display:block;margin-bottom:4px;color:var(--forest);}
+.guide-checkin{background:white;border:1px solid rgba(45,80,22,.12);padding:20px 22px;margin-bottom:14px;position:relative;}
+.guide-checkin::before{content:'';position:absolute;top:-7px;left:18px;width:55px;height:14px;background:repeating-linear-gradient(90deg,rgba(45,80,22,.28) 0,rgba(45,80,22,.15) 8px,rgba(74,122,58,.22) 8px,rgba(74,122,58,.12) 16px);border-top:1px solid rgba(45,80,22,.32);border-bottom:1px solid rgba(45,80,22,.32);}
+.guide-checkin h4{font-family:'Lora',serif;font-size:17px;font-weight:400;color:var(--ink);margin-bottom:12px;}
+.checkin-items{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.checkin-item label{display:block;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--ink);margin-bottom:5px;}
+.checkin-options{display:flex;gap:6px;flex-wrap:wrap;}
+.checkin-opt{padding:5px 12px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);cursor:pointer;transition:all .15s;}
+.checkin-opt.selected{background:var(--forest);color:white;border-color:var(--forest);}
+.checkin-scale{display:flex;gap:4px;flex-wrap:wrap;}
+.checkin-scale-btn{width:36px;height:36px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.checkin-scale-btn.selected{background:var(--forest);color:white;border-color:var(--forest);}
+.guide-pratique{background:var(--forest-wash);border:1px solid rgba(45,80,22,.15);padding:18px 20px;margin-bottom:14px;position:relative;}
+.guide-pratique::before{content:'';position:absolute;top:-7px;right:20px;width:45px;height:14px;background:repeating-linear-gradient(90deg,rgba(45,80,22,.3) 0,rgba(45,80,22,.16) 8px,rgba(74,122,58,.24) 8px,rgba(74,122,58,.14) 16px);border-top:1px solid rgba(45,80,22,.35);border-bottom:1px solid rgba(45,80,22,.35);transform:rotate(.5deg);}
+.guide-pratique h4{font-family:'Lora',serif;font-size:17px;font-weight:400;color:var(--forest);margin-bottom:8px;}
+.guide-pratique p{font-family:'Caveat',cursive;font-size:15px;color:var(--ink-soft);line-height:1.7;}
+.guide-pratique textarea{width:100%;min-height:70px;padding:8px 0;border:none;background:transparent;font-family:'Caveat',cursive;font-size:16px;color:var(--ink);outline:none;resize:vertical;line-height:1.75;margin-top:8px;border-top:1px solid rgba(45,80,22,.15);}
+.guide-pratique textarea::placeholder{color:var(--ink-faint);}
+.journal-link{display:inline-flex;align-items:center;gap:6px;font-family:'Caveat',cursive;font-size:14px;color:var(--forest);text-decoration:none;border-bottom:1px dashed var(--forest-light);cursor:pointer;margin-top:8px;}
+.guide-btns{display:flex;gap:10px;margin-top:6px;}
+
+/* CHAT CLIENT */
+.client-chat-wrap{height:calc(100vh - 200px);display:flex;flex-direction:column;background:white;border:1px solid rgba(45,80,22,.12);max-width:680px;}
+.client-chat-header{padding:12px 18px;border-bottom:1px solid rgba(45,80,22,.08);display:flex;align-items:center;gap:10px;}
+.client-chat-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--forest-light),var(--forest));display:flex;align-items:center;justify-content:center;font-family:'Caveat',cursive;font-size:17px;color:white;}
+.client-chat-name{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--ink);}
+.client-chat-sub{font-family:'Caveat',cursive;font-size:12px;color:var(--ink-faint);}
+.client-chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:9px;background:var(--paper);}
+.client-chat-input{padding:10px 12px;border-top:1px solid rgba(45,80,22,.08);display:flex;gap:10px;align-items:flex-end;}
+.client-chat-input textarea{flex:1;padding:11px 14px;border:1.5px solid var(--forest-pale);background:white;font-family:'Caveat',cursive;font-size:17px;color:var(--ink);outline:none;resize:none;min-height:44px;max-height:100px;line-height:1.5;transition:border-color .2s;}
+.client-chat-input textarea:focus{border-color:var(--forest);}
+
+/* JOURNAL */
+.journal-box{background:white;border:1px solid rgba(45,80,22,.10);padding:18px;margin-bottom:14px;position:relative;}
+.journal-box::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent,transparent 31px,rgba(45,80,22,.04) 31px,rgba(45,80,22,.04) 32px);top:52px;}
+.journal-box textarea{width:100%;min-height:100px;border:none;background:transparent;font-family:'Caveat',cursive;font-size:17px;color:var(--ink);outline:none;resize:none;line-height:2.05;position:relative;z-index:1;}
+.journal-box textarea::placeholder{color:var(--ink-faint);}
+.jf{display:flex;justify-content:flex-end;padding-top:10px;border-top:1px solid rgba(45,80,22,.08);margin-top:6px;position:relative;z-index:1;}
+.j-entry{background:white;border:1px solid rgba(45,80,22,.08);padding:14px 18px;margin-bottom:7px;}
+.j-date{font-family:'Caveat',cursive;font-size:11px;letter-spacing:2px;color:var(--forest);margin-bottom:5px;}
+.j-text{font-family:'Caveat',cursive;font-size:15px;color:var(--ink);line-height:1.75;}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(26,18,8,.5);backdrop-filter:blur(3px);z-index:200;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.open{display:flex;animation:fadeIn .2s ease;}
+.modal{background:var(--paper);padding:32px;max-width:520px;width:100%;max-height:85vh;overflow-y:auto;animation:fadeUp .3s ease;position:relative;box-shadow:4px 6px 0 rgba(0,0,0,.06),0 20px 60px rgba(0,0,0,.2);}
+.modal::before{content:'';position:absolute;top:-8px;left:28px;width:75px;height:16px;background:repeating-linear-gradient(90deg,rgba(45,80,22,.3) 0,rgba(45,80,22,.16) 10px,rgba(74,122,58,.24) 10px,rgba(74,122,58,.13) 20px);border-top:1px solid rgba(45,80,22,.35);border-bottom:1px solid rgba(45,80,22,.35);}
+.modal h3{font-family:'Lora',serif;font-size:22px;font-weight:400;color:var(--ink);margin-bottom:4px;}
+.modal>p{font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);margin-bottom:18px;}
+.modal-field{margin-bottom:13px;}
+.modal-field label{display:block;font-family:'Caveat',cursive;font-size:13px;color:var(--forest);margin-bottom:4px;}
+.modal-field input,.modal-field textarea{width:100%;padding:10px 12px;border:none;border-bottom:1.5px solid var(--forest-pale);background:white;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);outline:none;}
+.modal-field textarea{min-height:80px;resize:vertical;line-height:1.6;border:1.5px solid var(--forest-pale);}
+.modal-actions{display:flex;gap:10px;margin-top:16px;}
+.btn-cancel{padding:10px 18px;background:transparent;border:1.5px solid rgba(45,80,22,.25);font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);cursor:pointer;}
+.btn-confirm{padding:10px 18px;background:var(--forest);border:none;font-family:'Caveat',cursive;font-size:15px;color:white;cursor:pointer;}
+
+.dot-loading::after{content:'';animation:dots 1.2s infinite;}
+
+/* PAGE PROTOCOLE */
+.proto-section{background:white;border:1px solid rgba(45,80,22,.10);padding:22px 26px;margin-bottom:16px;position:relative;}
+.proto-section::before{content:'';position:absolute;top:-7px;left:20px;width:55px;height:14px;background:repeating-linear-gradient(90deg,rgba(74,122,58,.3) 0,rgba(74,122,58,.16) 8px,rgba(127,175,98,.24) 8px,rgba(127,175,98,.14) 16px);border-top:1px solid rgba(74,122,58,.35);border-bottom:1px solid rgba(74,122,58,.35);}
+.proto-section-title{font-family:'Caveat',cursive;font-size:13px;letter-spacing:2px;color:var(--forest);margin-bottom:14px;}
+.proto-empty{font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);font-style:italic;}
+.proto-text{font-family:'Caveat',cursive;font-size:17px;color:var(--ink-soft);line-height:1.8;}
+.proto-tag{display:inline-block;padding:4px 12px;background:var(--forest-wash);border:1px solid rgba(45,80,22,.2);font-family:'Caveat',cursive;font-size:14px;color:var(--forest);margin:3px 3px 3px 0;}
+.proto-objectif{background:var(--forest);color:white;padding:16px 20px;margin-bottom:10px;}
+.proto-objectif-lbl{font-family:'Caveat',cursive;font-size:11px;letter-spacing:2px;color:rgba(255,255,255,.55);margin-bottom:4px;}
+.proto-objectif-text{font-family:'Lora',serif;font-size:18px;color:white;line-height:1.4;}
+.proto-complement{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--paper);border:1px solid rgba(45,80,22,.08);margin-bottom:6px;}
+.proto-complement-check{width:22px;height:22px;border:1.5px solid var(--forest-pale);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;}
+.proto-complement-check.done{background:var(--forest);border-color:var(--forest);color:white;}
+.proto-complement-name{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--ink);flex:1;}
+.proto-complement-dose{font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);}
+.proto-tracker-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(45,80,22,.06);}
+.proto-tracker-row:last-child{border-bottom:none;}
+.proto-tracker-label{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);flex:1;}
+.proto-tracker-btns{display:flex;gap:5px;}
+.proto-tracker-btn{padding:5px 10px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:13px;cursor:pointer;transition:all .15s;background:transparent;color:var(--ink-faint);}
+.proto-tracker-btn.selected-oui{background:var(--forest);color:white;border-color:var(--forest);}
+.proto-tracker-btn.selected-encours{background:#FDF0E8;color:var(--warm);border-color:rgba(196,120,78,.3);}
+.proto-tracker-btn.selected-non{background:var(--paper2);color:var(--ink-faint);border-color:rgba(0,0,0,.1);}
+.proto-psycho-q{background:var(--forest-wash);border-left:3px solid var(--forest-light);padding:12px 16px;margin-bottom:8px;font-family:'Caveat',cursive;font-size:17px;color:var(--ink-soft);line-height:1.7;}
+.proto-psycho-exo{display:flex;align-items:center;gap:10px;padding:10px 14px;background:white;border:1px solid rgba(45,80,22,.10);margin-bottom:6px;cursor:pointer;transition:all .15s;}
+.proto-psycho-exo:hover{border-color:rgba(45,80,22,.3);transform:translateX(3px);}
+.proto-psycho-exo-num{width:28px;height:28px;background:var(--forest);color:white;font-family:'Caveat',cursive;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.proto-psycho-exo-name{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--ink);}
+.proto-reflexion{margin-top:14px;}
+.proto-reflexion textarea{width:100%;min-height:80px;padding:10px 14px;border:1.5px solid var(--forest-pale);background:var(--paper);font-family:'Caveat',cursive;font-size:17px;color:var(--ink);outline:none;resize:vertical;line-height:1.7;transition:border-color .2s;}
+.proto-reflexion textarea:focus{border-color:var(--forest);}
+
+/* LISTE DE COURSES */
+.courses-generating{background:var(--forest-wash);border:1px solid rgba(45,80,22,.2);padding:28px;text-align:center;margin-bottom:20px;}
+.courses-generating p{font-family:'Caveat',cursive;font-size:17px;color:var(--forest);line-height:1.7;}
+.courses-list{margin-bottom:20px;}
+.courses-rayon{margin-bottom:20px;}
+.courses-rayon-title{font-family:'Lora',serif;font-size:17px;font-weight:400;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.courses-rayon-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--forest-pale),transparent);}
+.courses-item{display:flex;align-items:flex-start;gap:12px;padding:10px 14px;background:white;border:1px solid rgba(45,80,22,.08);margin-bottom:5px;cursor:pointer;transition:all .15s;}
+.courses-item.checked{opacity:.5;background:var(--paper2);}
+.courses-item.checked .ci-name{text-decoration:line-through;}
+.ci-check{width:20px;height:20px;border:1.5px solid var(--forest-pale);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.courses-item.checked .ci-check{background:var(--forest);border-color:var(--forest);}
+.ci-body{flex:1;}
+.ci-name{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--ink);}
+.ci-why{font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);margin-top:2px;line-height:1.5;}
+.courses-actions{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.courses-notice{background:var(--forest-wash);border-left:3px solid var(--forest-light);padding:12px 16px;font-family:'Caveat',cursive;font-size:15px;color:var(--forest);line-height:1.6;margin-bottom:20px;}
+
+/* ANALYSES */
+.analyse-entry{background:white;border:1px solid rgba(45,80,22,.08);padding:16px 20px;margin-bottom:8px;}
+.ae-date{font-family:'Caveat',cursive;font-size:12px;letter-spacing:1px;color:var(--forest);margin-bottom:8px;}
+.ae-text{font-family:'Caveat',cursive;font-size:16px;color:var(--ink);line-height:1.7;white-space:pre-wrap;}
+.ae-file{display:inline-flex;align-items:center;gap:6px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--forest);margin-top:8px;text-decoration:none;border-bottom:1px dashed var(--forest-light);}
+
+/* QUESTIONNAIRE INTAKE */
+.q-intake-section{background:white;border:1px solid rgba(45,80,22,.10);padding:24px 26px;margin-bottom:16px;position:relative;}
+.q-intake-section::before{content:'';position:absolute;top:-7px;left:20px;width:55px;height:14px;background:repeating-linear-gradient(90deg,rgba(74,122,58,.3) 0,rgba(74,122,58,.16) 8px,rgba(127,175,98,.24) 8px,rgba(127,175,98,.14) 16px);border-top:1px solid rgba(74,122,58,.35);border-bottom:1px solid rgba(74,122,58,.35);}
+.q-intake-section-title{font-family:'Lora',serif;font-size:18px;font-weight:400;color:var(--ink);margin-bottom:4px;}
+.q-intake-section-desc{font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);margin-bottom:18px;}
+.q-intake-item{margin-bottom:18px;}
+.q-intake-item:last-child{margin-bottom:0;}
+.q-intake-label{display:block;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--ink);margin-bottom:7px;line-height:1.5;}
+.q-intake-input,.q-intake-textarea,.q-intake-select{width:100%;padding:11px 14px;border:none;border-bottom:1.5px solid var(--forest-pale);background:var(--paper);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:border-color .2s;}
+.q-intake-textarea{min-height:72px;resize:vertical;border:1.5px solid var(--forest-pale);line-height:1.6;}
+.q-intake-input:focus,.q-intake-textarea:focus{border-color:var(--forest);}
+.q-intake-opts{display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;}
+.q-intake-opt{padding:7px 14px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);cursor:pointer;transition:all .15s;background:transparent;}
+.q-intake-opt.selected{background:var(--forest);color:white;border-color:var(--forest);}
+.q-intake-scale{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.q-intake-scale-lbl{font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);white-space:nowrap;}
+.q-intake-scale-btns{display:flex;gap:3px;flex-wrap:wrap;}
+.q-intake-scale-btn{width:36px;height:36px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:transparent;}
+.q-intake-scale-btn.selected{background:var(--forest);color:white;border-color:var(--forest);}
+.q-intake-progress-lbl{font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);margin-bottom:6px;}
+.q-intake-progress{background:var(--forest-pale);height:4px;margin-bottom:24px;overflow:hidden;}
+.q-intake-progress-fill{height:100%;background:linear-gradient(90deg,var(--forest-light),var(--forest));transition:width .4s ease;}
+.q-intake-submitted{background:var(--forest-wash);border:1px solid rgba(45,80,22,.2);padding:32px;text-align:center;}
+.q-intake-submitted h3{font-family:'Lora',serif;font-size:22px;font-weight:400;color:var(--forest);margin-bottom:8px;}
+.q-intake-submitted p{font-family:'Caveat',cursive;font-size:17px;color:var(--ink-soft);line-height:1.7;}
+.q-intake-nav{display:flex;gap:10px;margin-top:20px;align-items:center;}
+.q-intake-step-lbl{font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);margin-left:auto;}
+.admin-questionnaire{background:white;border:1px solid rgba(45,80,22,.10);padding:20px 24px;margin-bottom:10px;cursor:pointer;transition:all .2s;}
+.admin-questionnaire:hover{border-color:rgba(45,80,22,.3);}
+.aq-hdr{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.aq-name{font-family:'Lora',serif;font-size:16px;color:var(--ink);}
+.aq-date{font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);}
+.aq-badge{font-family:'Caveat',cursive;font-size:12px;padding:3px 10px;background:#FDF0E8;color:var(--warm);border:1px solid rgba(196,120,78,.2);margin-left:auto;}
+.aq-body{margin-top:14px;display:none;}
+.aq-body.open{display:block;}
+.aq-section-title{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--forest);margin:12px 0 6px;}
+.aq-item{margin-bottom:6px;padding:8px 12px;background:var(--paper);border-left:2px solid var(--forest-pale);}
+.aq-q{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--ink-faint);margin-bottom:3px;}
+.aq-a{font-family:'Caveat',cursive;font-size:16px;color:var(--ink);}
+
+.ja-form{background:white;border:1px solid rgba(45,80,22,.12);padding:24px 26px;margin-bottom:20px;position:relative;box-shadow:2px 3px 0 rgba(0,0,0,.04);}
+.ja-form::before{content:'';position:absolute;top:-8px;left:22px;width:70px;height:16px;background:repeating-linear-gradient(90deg,rgba(74,122,58,.32) 0,rgba(74,122,58,.18) 8px,rgba(127,175,98,.25) 8px,rgba(127,175,98,.15) 16px);border-top:1px solid rgba(74,122,58,.38);border-bottom:1px solid rgba(74,122,58,.38);}
+.ja-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.ja-row.single{grid-template-columns:1fr;}
+.ja-field label{display:block;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--forest);margin-bottom:6px;}
+.ja-field input,.ja-field textarea,.ja-field select{width:100%;padding:10px 12px;border:none;border-bottom:1.5px solid var(--forest-pale);background:var(--paper);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none;transition:border-color .2s;}
+.ja-field textarea{min-height:64px;resize:vertical;border:1.5px solid var(--forest-pale);line-height:1.6;}
+.ja-field input:focus,.ja-field textarea:focus,.ja-field select:focus{border-color:var(--forest);}
+.ja-scale{display:flex;align-items:center;gap:8px;}
+.ja-scale-label{font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);white-space:nowrap;}
+.ja-scale-btns{display:flex;gap:3px;}
+.ja-scale-btn{width:34px;height:34px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:transparent;}
+.ja-scale-btn.selected{background:var(--forest);color:white;border-color:var(--forest);}
+.ja-type-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.ja-type-btn{padding:7px 14px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);cursor:pointer;transition:all .15s;background:transparent;}
+.ja-type-btn.selected{background:var(--forest);color:white;border-color:var(--forest);}
+.ja-vitesse-btns{display:flex;gap:6px;}
+.ja-vitesse-btn{padding:7px 16px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);cursor:pointer;transition:all .15s;background:transparent;}
+.ja-vitesse-btn.selected{background:var(--forest-mid);color:white;border-color:var(--forest-mid);}
+.ja-ressenti-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.ja-ressenti-btn{padding:7px 14px;border:1.5px solid var(--forest-pale);font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);cursor:pointer;transition:all .15s;background:transparent;}
+.ja-ressenti-btn.selected{background:var(--warm);color:white;border-color:var(--warm);}
+.ja-notice{background:var(--forest-wash);border-left:3px solid var(--forest-light);padding:12px 16px;margin-bottom:20px;font-family:'Caveat',cursive;font-size:15px;color:var(--forest);line-height:1.6;}
+.ja-entry{background:white;border:1px solid rgba(45,80,22,.10);padding:18px 20px;margin-bottom:8px;position:relative;}
+.ja-entry-hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.ja-entry-type{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:white;background:var(--forest);padding:3px 10px;}
+.ja-entry-time{font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);}
+.ja-entry-date{font-family:'Caveat',cursive;font-size:12px;letter-spacing:1px;color:var(--forest);margin-left:auto;}
+.ja-entry-body{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ja-entry-field{font-size:13px;}
+.ja-entry-field .ef-label{font-family:'DM Sans',sans-serif;font-weight:500;color:var(--ink-faint);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.ja-entry-field .ef-val{font-family:'Caveat',cursive;font-size:16px;color:var(--ink);line-height:1.5;}
+.ja-entry-field.full{grid-column:1/-1;}
+.ja-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.ja-chip{padding:3px 10px;border:1px solid rgba(45,80,22,.2);font-family:'Caveat',cursive;font-size:13px;color:var(--forest);background:var(--forest-wash);}
+.ja-chip.warm{border-color:rgba(196,120,78,.3);color:var(--warm);background:#FDF0E8;}
+.ja-empty{font-family:'Caveat',cursive;font-size:16px;color:var(--ink-faint);text-align:center;padding:32px;background:white;border:1px solid rgba(45,80,22,.08);}
+.ja-countdown{font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);text-align:right;margin-bottom:8px;}
+
+@keyframes dots{0%{content:''}33%{content:'.'}66%{content:'..'}100%{content:'...'}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--forest);z-index:100;border-top:1px solid rgba(255,255,255,.1);}
+  .mobile-nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 12px;font-family:'Caveat',cursive;font-size:10px;color:rgba(255,255,255,.55);cursor:pointer;gap:3px;border-top:2px solid transparent;transition:all .15s;position:relative;}
+  .mobile-nav-item.active{color:white;border-top-color:var(--forest-pale);}
+  .mobile-nav-item span{font-size:16px;}
+  .mnav-dot{position:absolute;top:6px;right:calc(50% - 14px);width:6px;height:6px;border-radius:50%;background:var(--warm);}
+  .app-main{margin-left:0;padding:18px 14px 80px;max-width:100vw;}
+  .app-main::before{left:0;}
+  .form-row{grid-template-columns:1fr;}
+  .admin-chat-layout{grid-template-columns:1fr;}
+  .chat-list{display:none;}
+  .client-chat-wrap{height:calc(100vh - 150px);}
+  .guide-detail{max-width:100%;}
+}
+@media(min-width:769px){.mobile-nav{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="screen-login">
+  <div class="login-card">
+    <span class="brand-tag">✦ espace personnel ✦</span>
+    <div class="brand-title">mon.<span>alimotion</span></div>
+    <div class="brand-by">naturopathe fonctionnelle — Lucie 🌿</div>
+    <div class="login-divider"></div>
+    <h2 id="login-title">Accéder à mon espace</h2>
+    <p id="login-desc">Entre ton code d'accès personnel donné par Lucie.</p>
+    <div class="field">
+      <label>✦ Code d'accès</label>
+      <input type="text" id="inp-code" placeholder="TON CODE" autocomplete="off"/>
+    </div>
+    <button class="btn-main" onclick="handleLogin()">Entrer →</button>
+    <p class="login-note" id="login-note">Code fourni par Lucie 🌿</p>
+    <p class="login-switch">Lucie ? <a onclick="toggleAdminMode()">Accès praticienne</a></p>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="screen-admin" style="display:none;">
+  <!-- FICHE CLIENTE PLEINE PAGE -->
+  <div class="admin-fiche" id="admin-fiche">
+    <div class="fiche-header">
+      <button class="fiche-back" onclick="closeFiche()">← Retour</button>
+      <div class="fiche-title">Fiche <span id="fiche-prenom-title">cliente</span></div>
+      <button class="fiche-save" onclick="saveFiche()">Enregistrer →</button>
+    </div>
+    <div class="fiche-body">
+      <input type="hidden" id="fiche-code"/>
+
+      <div class="fiche-section">
+        <div class="fiche-section-title">🎯 OBJECTIFS & SUIVI</div>
+        <div class="fiche-2col">
+          <div class="fiche-field">
+            <label>Objectif du mois</label>
+            <input type="text" id="fiche-objectif-mois" placeholder="Ex : Réduire les ballonnements..."/>
+          </div>
+          <div class="fiche-field">
+            <label>Objectif de la semaine</label>
+            <input type="text" id="fiche-objectif-semaine" placeholder="Ex : Dormir avant 23h..."/>
+          </div>
+        </div>
+        <div class="fiche-field">
+          <label>Axes de travail <span style="font-weight:300">(affichés dans son espace, séparés par virgules)</span></label>
+          <input type="text" id="fiche-axes" placeholder="Ex : Régulation hormonale, Rééducation signaux de faim"/>
+        </div>
+      </div>
+
+      <div class="fiche-section">
+        <div class="fiche-section-title">🔬 PROBLÉMATIQUES & HYPOTHÈSES</div>
+        <div class="fiche-tags" id="fiche-probls">
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Aucune identifiée">Aucune identifiée</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="SOPK">SOPK</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Résistance insuline">Résistance insuline</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Hypothyroïdie">Hypothyroïdie</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Hyperthyroïdie">Hyperthyroïdie</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Inflammation chronique">Inflammation chronique</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="FODMAP / SII">FODMAP / SII</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Endométriose">Endométriose</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Carence fer">Carence fer</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Carence vitD">Carence vit D</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Cortisol élevé">Cortisol élevé</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Fatigue chronique">Fatigue chronique</button>
+          <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Dysbiose intestinale">Dysbiose intestinale</button>
+        </div>
+        <div class="fiche-field" style="margin-top:14px;">
+          <label>Notes biologiques & hypothèses <span style="font-weight:300">(ce que tu suspectes, ce qui reste à confirmer)</span></label>
+          <textarea id="fiche-protocole" placeholder="Ex : TSH limite haute à 3.8 — hypothyroïdie infraclinique probable, ferritine basse à 12 à recontroler, suspicion résistance insuline légère..."></textarea>
+        </div>
+      </div>
+
+      <div class="fiche-section">
+        <div class="fiche-section-title">🥗 ALIMENTATION</div>
+        <div class="fiche-field">
+          <label>Ce qu'on privilégie</label>
+          <textarea id="fiche-alim-privilegie" placeholder="Ex : IG bas, oméga-3, légumes verts cuits, fibres solubles, protéines à chaque repas, curcuma..."></textarea>
+        </div>
+        <div class="fiche-field">
+          <label>Ce qu'on évite / protocole en cours <span style="font-weight:300">(et durée)</span></label>
+          <input type="text" id="fiche-restrictions" placeholder="Ex : Sans gluten + sans laitiers 45j, éviter sucre raffiné..."/>
+        </div>
+        <div class="fiche-2col">
+          <div class="fiche-field">
+            <label>Allergies / intolérances confirmées</label>
+            <input type="text" id="fiche-allergies" placeholder="Ex : Intolérance lactose..."/>
+          </div>
+          <div class="fiche-field">
+            <label>Préférences alimentaires</label>
+            <div class="fiche-tags" id="fiche-ethique" style="margin-top:4px;">
+              <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Végétarienne">Végétarienne</button>
+              <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Pesco-végétarienne">Pesco-végétarienne</button>
+              <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Végane">Végane</button>
+              <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Sans porc">Sans porc</button>
+              <button type="button" class="fiche-tag" onclick="this.classList.toggle('selected')" data-val="Sans alcool">Sans alcool</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fiche-section">
+        <div class="fiche-section-title">🌿 PHYTOTHÉRAPIE & COMPLÉMENTS</div>
+        <div class="fiche-field">
+          <label>Plantes & compléments recommandés</label>
+          <textarea id="fiche-phyto" placeholder="Ex : Magnésium bisglycinate 300mg/j au coucher, Rhodiola 200mg le matin, Oméga-3 2g/j au repas, infusion mélisse + passiflore le soir..."></textarea>
+        </div>
+      </div>
+
+      <div class="fiche-section">
+        <div class="fiche-section-title">🌙 HYGIÈNE DE VIE</div>
+        <div class="fiche-2col">
+          <div class="fiche-field">
+            <label>Sommeil</label>
+            <input type="text" id="fiche-sommeil" placeholder="Ex : Coucher avant 23h, pas d'écran 1h avant, magnésium le soir..."/>
+          </div>
+          <div class="fiche-field">
+            <label>Activité physique</label>
+            <input type="text" id="fiche-sport" placeholder="Ex : Marche 30min/j, éviter sport intense le soir, yoga doux..."/>
+          </div>
+        </div>
+        <div class="fiche-field">
+          <label>Gestion du stress & autres recommandations</label>
+          <textarea id="fiche-hygiene" placeholder="Ex : Cohérence cardiaque 3x/j, limiter la caféine après 14h, exposition lumière naturelle le matin..."></textarea>
+        </div>
+      </div>
+
+      <div class="fiche-section">
+        <div class="fiche-section-title">🧠 AXE PSYCHO</div>
+        <div class="fiche-field">
+          <label>Profil identifié & travail en cours</label>
+          <textarea id="fiche-psycho" placeholder="Ex : Profil hyper-contrôlant avec restriction cognitive. Travail sur la permission alimentaire..."></textarea>
+        </div>
+        <div class="fiche-field">
+          <label>Question à se poser cette semaine <span style="font-weight:300">(elle la verra dans son protocole)</span></label>
+          <input type="text" id="fiche-psycho-question" placeholder="Ex : Qu'est-ce qui se passe dans mon corps juste avant de grignoter ?"/>
+        </div>
+        <div class="fiche-field">
+          <label>Exercices mindset assignés <span style="font-weight:300">(numéros séparés par virgules, ex: 1,3,5)</span></label>
+          <input type="text" id="fiche-assigned-exos" placeholder="Ex : 1,3,5"/>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="admin-header">
+    <div><div class="ah-tag">✦ espace praticienne</div><div class="ah-brand">mon.<span>alimotion</span> — Lucie</div></div>
+    <button class="admin-logout" onclick="logout()">Déconnexion</button>
+  </div>
+  <div class="admin-body">
+    <div class="admin-tabs">
+      <div class="admin-tab active" onclick="switchAdminTab('clientes',this)">🌿 Mes clientes</div>
+      <div class="admin-tab" onclick="switchAdminTab('questionnaires',this)">📋 Questionnaires</div>
+      <div class="admin-tab" onclick="switchAdminTab('messages',this)">💬 Messages</div>
+    </div>
+    <div class="admin-tab-content active" id="tab-clientes">
+      <div class="admin-section">
+        <div class="section-label">✦ NOUVEAU</div>
+        <h2>Créer un espace cliente</h2>
+        <p>Génère un code d'accès unique pour une nouvelle cliente.</p>
+        <div class="create-form">
+          <div class="form-row single">
+            <div class="form-field"><label>Prénom de la cliente</label><input type="text" id="new-prenom" placeholder="ex: Sophie"/></div>
+          </div>
+          <div class="form-row single" style="display:none">
+            <div class="form-field"><input type="text" id="new-code"/></div>
+          </div>
+          <input type="hidden" id="new-protocole" value=""/>
+          <input type="hidden" id="new-axes" value=""/>
+          <p style="font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);margin-bottom:14px;">Le code d'accès est généré automatiquement. Tu pourras compléter le protocole après avoir reçu et lu le questionnaire.</p>
+          <button class="btn-create" onclick="createClient()">Créer l'espace cliente →</button>
+          <div class="success-banner" id="create-success">
+            <p>✅ Espace créé ! Code à envoyer à la cliente :</p>
+            <p style="margin-top:6px"><strong id="created-code"></strong></p>
+          </div>
+        </div>
+      </div>
+      <div class="admin-section">
+        <div class="section-label">✦ SUIVI</div>
+        <h2>Mes clientes</h2>
+        <p>Suis la progression et mets à jour les protocoles.</p>
+        <div class="clients-grid" id="clients-grid"><p style="font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);">Aucune cliente pour l'instant.</p></div>
+      </div>
+    </div>
+    <div class="admin-tab-content" id="tab-questionnaires">
+      <div class="admin-section">
+        <div class="section-label">✦ REÇUS</div>
+        <h2>Questionnaires d'intake</h2>
+        <p>Clique sur une cliente pour lire ses réponses complètes.</p>
+        <div id="admin-questionnaires-list"><p style="font-family:'Caveat',cursive;font-size:15px;color:var(--ink-faint);">Aucun questionnaire soumis pour l'instant.</p></div>
+      </div>
+    </div>
+    <div class="admin-tab-content" id="tab-messages">
+      <div class="admin-chat-layout">
+        <div class="chat-list">
+          <div class="chat-list-header">✦ CONVERSATIONS</div>
+          <div id="admin-chat-list"></div>
+        </div>
+        <div class="chat-main" id="admin-chat-main">
+          <div class="no-chat-selected">Sélectionne une cliente 🌿</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT APP -->
+<div id="screen-app" style="display:none;">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo">✦ espace personnel</div>
+        <div class="sb-name">mon.<span>alimotion</span></div>
+      </div>
+      <div class="sb-lbl">Navigation</div>
+      <div class="nav-item active" onclick="goPage('dashboard',this)"><span style="font-size:13px">🌿</span> Tableau de bord</div>
+      <div class="nav-item" onclick="goPage('protocole',this)"><span style="font-size:13px">📄</span> Mon protocole</div>
+      <div class="nav-item" onclick="goPage('questionnaire',this)"><span style="font-size:13px">📋</span> Mon questionnaire</div>
+      <div class="nav-item" onclick="goPage('analyses',this)"><span style="font-size:13px">🔬</span> Mes analyses</div>
+      <div class="nav-item" onclick="goPage('exercises',this)"><span style="font-size:13px">✨</span> Reprogrammer mon mindset</div>
+      <div class="nav-item" onclick="goPage('guide',this)"><span style="font-size:13px">📖</span> Réapprendre à manger</div>
+      <div class="nav-item" onclick="goPage('journal',this)"><span style="font-size:13px">📓</span> Mon journal</div>
+      <div class="nav-item" onclick="goPage('jalim',this)"><span style="font-size:13px">🥗</span> Journal alimentaire</div>
+      <div class="nav-item" id="nav-messages" onclick="goPage('messages',this)">
+        <span style="font-size:13px">💬</span> Messages
+        <span class="nav-unread" id="nav-unread" style="display:none"></span>
+      </div>
+      <div class="sb-footer">
+        <div class="user-chip">
+          <div class="u-av" id="u-av">s</div>
+          <div><div class="u-name" id="u-name">Sophie</div><div class="u-tag">cliente · mon.alimotion</div></div>
+        </div>
+        <button class="btn-logout" onclick="logout()">Se déconnecter</button>
+      </div>
+    </aside>
+
+    <nav class="mobile-nav">
+      <div class="mobile-nav-item active" id="mnav-dashboard" onclick="goPageMobile('dashboard')"><span>🌿</span>Accueil</div>
+      <div class="mobile-nav-item" id="mnav-exercises" onclick="goPageMobile('exercises')"><span>🧠</span>Mindset</div>
+      <div class="mobile-nav-item" id="mnav-guide" onclick="goPageMobile('guide')"><span>🍽️</span>Manger</div>
+      <div class="mobile-nav-item" id="mnav-jalim" onclick="goPageMobile('jalim')"><span>🥗</span>Repas</div>
+      <div class="mobile-nav-item" id="mnav-messages" onclick="goPageMobile('messages')"><span>💬</span>Messages</div>
+    </nav>
+
+    <main class="app-main">
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="ph">
+          <div class="ph-washi">✦ bonjour</div>
+          <h1>Ton espace <span>transformation</span> 🌿</h1>
+          <p>Chaque exercice est une brique. Pas de précipitation.</p>
+        </div>
+        <div class="protocol-card" id="protocol-card" style="display:none">
+          <div class="pc-tag">✦ TON PROTOCOLE · LUCIE</div>
+          <div class="pc-text" id="pc-text"></div>
+          <div class="pc-axes" id="pc-axes"></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><div class="stat-icon">🧠</div><div class="stat-val" id="d-done">0/14</div><div class="stat-lbl">exercices mindset</div><div class="pbar"><div class="pbar-fill" id="d-bar" style="width:0%"></div></div></div>
+          <div class="stat"><div class="stat-icon">📖</div><div class="stat-val" id="d-guide">S0/9</div><div class="stat-lbl">semaines alimentation</div><div class="pbar"><div class="pbar-fill" id="d-guide-bar" style="width:0%"></div></div></div>
+          <div class="stat"><div class="stat-icon">📓</div><div class="stat-val" id="d-journal">0</div><div class="stat-lbl">entrées journal</div></div>
+        </div>
+      </div>
+
+      <!-- EXERCISES -->
+      <div class="page" id="page-exercises">
+        <div class="ph">
+          <div class="ph-washi">✦ reprogrammer mon mindset</div>
+          <h1>Reprogrammer mon <span>mindset</span> 🧠</h1>
+          <p>Un exercice à la fois. Dans l'ordre, à ton rythme.</p>
+        </div>
+        <div id="exo-list"></div>
+      </div>
+
+      <!-- EXO DETAIL -->
+      <div class="page" id="page-exo">
+        <div class="exo-detail" id="exo-detail"></div>
+      </div>
+
+      <!-- GUIDE 9 SEMAINES -->
+      <div class="page" id="page-guide">
+        <div class="ph">
+          <div class="ph-washi">✦ réapprendre à manger</div>
+          <h1>Réapprendre à <span>manger</span> 🍽️</h1>
+          <p>Une semaine à la fois. Chaque semaine se déverrouille quand tu es prête.</p>
+        </div>
+        <div class="guide-grid" id="guide-list"></div>
+      </div>
+
+      <!-- SEMAINE DETAIL -->
+      <div class="page" id="page-semaine">
+        <div class="guide-detail" id="semaine-detail"></div>
+      </div>
+
+      <!-- JOURNAL -->
+      <div class="page" id="page-journal">
+        <div class="ph">
+          <div class="ph-washi">✦ espace libre</div>
+          <h1>Mon <span>journal</span> 📓</h1>
+          <p>Tes pensées, tes ressentis. Rien n'est trop petit.</p>
+        </div>
+        <div class="journal-box">
+          <textarea id="j-input" placeholder="Comment tu te sens aujourd'hui ?"></textarea>
+          <div class="jf"><button class="btn-lucie" onclick="saveJournal()">Enregistrer ✨</button></div>
+        </div>
+        <div id="j-list"></div>
+      </div>
+
+      <!-- MON PROTOCOLE -->
+      <div class="page" id="page-protocole">
+        <div class="ph">
+          <div class="ph-washi">✦ ton plan personnalisé</div>
+          <h1>Mon <span>protocole</span> 📄</h1>
+          <p>Mis à jour par Lucie selon ton évolution. Ton feuille de route.</p>
+        </div>
+        <div id="protocole-content"></div>
+      </div>
+
+      <!-- ANALYSES SANGUINES -->
+      <div class="page" id="page-analyses">
+        <div class="ph">
+          <div class="ph-washi">✦ suivi biologique</div>
+          <h1>Mes <span>analyses</span> 🔬</h1>
+          <p>Partage tes résultats avec Lucie pour un suivi complet.</p>
+        </div>
+        <div class="ja-form" style="margin-bottom:16px;">
+          <div style="margin-bottom:16px;">
+            <label style="display:block;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--forest);margin-bottom:8px;">Colle tes résultats en texte</label>
+            <textarea class="q-intake-textarea" id="analyse-texte" placeholder="Ex : Ferritine 12 ng/mL (bas), TSH 3.2 mUI/L, Vit D 18 ng/mL..."></textarea>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="display:block;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--forest);margin-bottom:8px;">Date du bilan</label>
+            <input type="date" class="q-intake-input" id="analyse-date" style="max-width:200px;"/>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="display:block;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--forest);margin-bottom:8px;">Ou upload un fichier (PDF / photo)</label>
+            <input type="file" id="analyse-file" accept=".pdf,image/*" style="font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);"/>
+            <p style="font-family:'Caveat',cursive;font-size:13px;color:var(--ink-faint);margin-top:6px;">Le fichier sera visible par Lucie dans ton espace.</p>
+          </div>
+          <button class="btn-lucie" onclick="saveAnalyse()">Envoyer à Lucie ✨</button>
+        </div>
+        <div id="analyses-list"></div>
+      </div>
+
+      <!-- QUESTIONNAIRE INTAKE -->
+      <div class="page" id="page-questionnaire">
+        <div class="ph">
+          <div class="ph-washi">✦ pour mieux te connaître</div>
+          <h1>Mon <span>questionnaire</span> 📋</h1>
+          <p>Tes réponses permettent à Lucie de construire ton protocole 100% personnalisé.</p>
+        </div>
+        <div id="questionnaire-content"></div>
+      </div>
+
+      <!-- JOURNAL ALIMENTAIRE -->
+      <div class="page" id="page-jalim">
+        <div class="ph">
+          <div class="ph-washi">✦ observer sans juger</div>
+          <h1>Journal <span>alimentaire</span> 🥗</h1>
+          <p>15 jours glissants. Pour observer, pas pour contrôler.</p>
+        </div>
+        <div class="ja-notice">
+          🌿 Ce journal, c'est un outil d'observation — pas une police alimentaire. Tu notes pour comprendre tes patterns, pas pour te juger. Pas de calories, pas de "bien" ou "mal". Juste ce qui est.
+        </div>
+        <div class="ja-form">
+          <div class="ja-row">
+            <div class="ja-field">
+              <label>Type de repas</label>
+              <div class="ja-type-btns" id="ja-type-btns">
+                <button class="ja-type-btn" onclick="selectJaType('Petit-déj',this)">☕ Petit-déj</button>
+                <button class="ja-type-btn" onclick="selectJaType('Déjeuner',this)">🍽️ Déjeuner</button>
+                <button class="ja-type-btn" onclick="selectJaType('Dîner',this)">🌙 Dîner</button>
+                <button class="ja-type-btn" onclick="selectJaType('Snack',this)">🍎 Snack</button>
+              </div>
+            </div>
+            <div class="ja-field">
+              <label>Heure</label>
+              <input type="time" id="ja-heure"/>
+            </div>
+          </div>
+          <div class="ja-row single">
+            <div class="ja-field">
+              <label>Ce que j'ai mangé <span style="font-weight:300;color:var(--ink-faint)">(libre, sans liste exhaustive)</span></label>
+              <textarea id="ja-mange" placeholder="Ex : bol de porridge aux fruits rouges, café avec lait..."></textarea>
+            </div>
+          </div>
+          <div class="ja-row">
+            <div class="ja-field">
+              <label>Faim avant <span style="font-weight:300;color:var(--ink-faint)">(1 = pas du tout, 10 = affamée)</span></label>
+              <div class="ja-scale">
+                <span class="ja-scale-label">1</span>
+                <div class="ja-scale-btns" id="ja-faim-btns">
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',1,this)">1</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',2,this)">2</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',3,this)">3</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',4,this)">4</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',5,this)">5</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',6,this)">6</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',7,this)">7</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',8,this)">8</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',9,this)">9</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('faim',10,this)">10</button>
+                </div>
+                <span class="ja-scale-label">10</span>
+              </div>
+            </div>
+            <div class="ja-field">
+              <label>Satiété après <span style="font-weight:300;color:var(--ink-faint)">(1 = encore faim, 10 = trop pleine)</span></label>
+              <div class="ja-scale">
+                <span class="ja-scale-label">1</span>
+                <div class="ja-scale-btns" id="ja-satiete-btns">
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',1,this)">1</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',2,this)">2</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',3,this)">3</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',4,this)">4</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',5,this)">5</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',6,this)">6</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',7,this)">7</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',8,this)">8</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',9,this)">9</button>
+                  <button class="ja-scale-btn" onclick="selectJaScale('satiete',10,this)">10</button>
+                </div>
+                <span class="ja-scale-label">10</span>
+              </div>
+            </div>
+          </div>
+          <div class="ja-row">
+            <div class="ja-field">
+              <label>Vitesse du repas</label>
+              <div class="ja-vitesse-btns" id="ja-vitesse-btns">
+                <button class="ja-vitesse-btn" onclick="selectJaVitesse('Lent 🐢',this)">Lent 🐢</button>
+                <button class="ja-vitesse-btn" onclick="selectJaVitesse('Moyen',this)">Moyen</button>
+                <button class="ja-vitesse-btn" onclick="selectJaVitesse('Rapide ⚡',this)">Rapide ⚡</button>
+              </div>
+            </div>
+            <div class="ja-field">
+              <label>Ressenti physique après</label>
+              <div class="ja-ressenti-btns" id="ja-ressenti-btns">
+                <button class="ja-ressenti-btn" onclick="selectJaRessenti('Léger ✨',this)">Léger ✨</button>
+                <button class="ja-ressenti-btn" onclick="selectJaRessenti('Bien 🌿',this)">Bien 🌿</button>
+                <button class="ja-ressenti-btn" onclick="selectJaRessenti('Lourd',this)">Lourd</button>
+                <button class="ja-ressenti-btn" onclick="selectJaRessenti('Inconfort',this)">Inconfort</button>
+              </div>
+            </div>
+          </div>
+          <div class="ja-row single">
+            <div class="ja-field">
+              <label>Émotions / contexte <span style="font-weight:300;color:var(--ink-faint)">(où, avec qui, comment tu te sentais)</span></label>
+              <textarea id="ja-emotions" placeholder="Ex : seule au bureau, un peu stressée par la réunion... ou déjeuner sympa avec une amie, bien 🌸"></textarea>
+            </div>
+          </div>
+          <button class="btn-lucie" onclick="saveJalim()" style="margin-top:6px;">Enregistrer ce repas ✨</button>
+        </div>
+        <div class="ja-countdown" id="ja-countdown"></div>
+        <div id="ja-list"></div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="page" id="page-messages">
+        <div class="ph">
+          <div class="ph-washi">✦ messagerie</div>
+          <h1>Messages <span>Lucie</span> 💬</h1>
+          <p>Pose tes questions. Lucie répond dans les 24h.</p>
+        </div>
+        <div class="client-chat-wrap">
+          <div class="client-chat-header">
+            <div class="client-chat-av">L</div>
+            <div><div class="client-chat-name">Lucie</div><div class="client-chat-sub">Naturopathe · répond sous 24h 🌿</div></div>
+          </div>
+          <div class="client-chat-msgs" id="client-msgs"></div>
+          <div class="client-chat-input">
+            <textarea id="client-msg-input" placeholder="Écris ton message..." rows="1" onkeydown="handleMsgKey(event)"></textarea>
+            <button class="btn-send" onclick="sendClientMessage()">Envoyer →</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="edit-modal">
+  <div class="modal" style="max-width:660px;">
+    <h3>Fiche cliente</h3>
+    <p>Complète les sections — l'IA s'en sert pour la liste de courses.</p>
+    <input type="hidden" id="edit-code"/>
+
+    <div style="font-family:'Caveat',cursive;font-size:13px;letter-spacing:2px;color:var(--forest);margin:18px 0 8px;">🥗 ALIMENTATION</div>
+    <div class="modal-field">
+      <label>Ce qu'on privilégie</label>
+      <textarea id="edit-alim-privilegie" placeholder="Ex : IG bas, oméga-3, légumes verts, fibres solubles, protéines à chaque repas..."></textarea>
+    </div>
+    <div class="modal-field">
+      <label>Ce qu'on évite / protocole en cours <span style="font-weight:300;font-size:12px">(et durée)</span></label>
+      <input type="text" id="edit-restrictions" placeholder="Ex : Sans gluten + sans laitiers 45j, éviter sucre raffiné..."/>
+    </div>
+    <div class="modal-field">
+      <label>Allergies / intolérances confirmées</label>
+      <input type="text" id="edit-allergies" placeholder="Ex : Intolérance lactose, allergie fruits à coque..."/>
+    </div>
+    <div class="modal-field">
+      <label>Préférences éthiques</label>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;" id="edit-ethique">
+        <button type="button" class="q-intake-opt" onclick="toggleEthique(this)" data-val="Végétarienne">Végétarienne</button>
+        <button type="button" class="q-intake-opt" onclick="toggleEthique(this)" data-val="Végane">Végane</button>
+        <button type="button" class="q-intake-opt" onclick="toggleEthique(this)" data-val="Sans porc">Sans porc</button>
+        <button type="button" class="q-intake-opt" onclick="toggleEthique(this)" data-val="Sans alcool">Sans alcool</button>
+        <button type="button" class="q-intake-opt" onclick="toggleEthique(this)" data-val="Halal">Halal</button>
+      </div>
+    </div>
+
+    <div style="font-family:'Caveat',cursive;font-size:13px;letter-spacing:2px;color:var(--forest);margin:18px 0 8px;">🌿 PHYTOTHÉRAPIE & COMPLÉMENTS</div>
+    <div class="modal-field">
+      <label>Plantes & compléments recommandés</label>
+      <textarea id="edit-phyto" placeholder="Ex : Magnésium bisglycinate 300mg/j, Rhodiola 200mg matin, infusion mélisse soir, Oméga-3 2g/j..."></textarea>
+    </div>
+
+    <div style="font-family:'Caveat',cursive;font-size:13px;letter-spacing:2px;color:var(--forest);margin:18px 0 8px;">🔬 PRIORITÉS BIOLOGIQUES</div>
+    <div class="modal-field">
+      <label>Problématiques identifiées</label>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;" id="edit-probls">
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="SOPK">SOPK</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Résistance insuline">Résistance insuline</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Hypothyroïdie">Hypothyroïdie</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Hyperthyroïdie">Hyperthyroïdie</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Inflammation chronique">Inflammation chronique</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="FODMAP / SII">FODMAP / SII</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Endométriose">Endométriose</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Carence fer">Carence fer</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Carence vitD">Carence vit D</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Cortisol élevé">Cortisol élevé</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Fatigue chronique">Fatigue chronique</button>
+        <button type="button" class="q-intake-opt" onclick="toggleProbl(this)" data-val="Dysbiose intestinale">Dysbiose intestinale</button>
+      </div>
+    </div>
+    <div class="modal-field">
+      <label>Notes biologiques libres</label>
+      <textarea id="edit-protocole" placeholder="Ex : TSH limite haute, ferritine basse à 12, cortisol élevé le matin..."></textarea>
+    </div>
+
+    <div style="font-family:'Caveat',cursive;font-size:13px;letter-spacing:2px;color:var(--forest);margin:18px 0 8px;">🧠 AXE PSYCHO</div>
+    <div class="modal-field">
+      <label>Profil & travail en cours</label>
+      <textarea id="edit-psycho" placeholder="Ex : Profil hyper-contrôlant, travail sur la permission alimentaire, lâcher prise sur le contrôle..."></textarea>
+    </div>
+
+    <div style="font-family:'Caveat',cursive;font-size:13px;letter-spacing:2px;color:var(--forest);margin:18px 0 8px;">🎯 OBJECTIFS</div>
+    <div class="modal-field">
+      <label>Axes de travail <span style="font-weight:300;font-size:12px">(affichés dans son espace)</span></label>
+      <input type="text" id="edit-axes" placeholder="Ex : Régulation hormonale, Rééducation signaux de faim"/>
+    </div>
+    <div class="modal-field">
+      <label>Objectif du mois</label>
+      <input type="text" id="edit-objectif-mois" placeholder="Ex : Réduire les ballonnements, stabiliser l'énergie..."/>
+    </div>
+    <div class="modal-field">
+      <label>Objectif de la semaine</label>
+      <input type="text" id="edit-objectif-semaine" placeholder="Ex : Manger des légumes à chaque repas, dormir avant 23h..."/>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-confirm" onclick="saveClientEdit()">Enregistrer →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── QUESTIONNAIRE INTAKE ──
+const INTAKE_SECTIONS=[
+  {
+    id:'identite',
+    titre:'Toi, en ce moment',
+    desc:'Pour commencer, quelques infos de base.',
+    questions:[
+      {id:'age',label:'Quel âge as-tu ?',type:'input',placeholder:'Ex : 28 ans'},
+      {id:'situation',label:'Ta situation de vie',type:'opts',opts:['Seule','En couple','En famille','Colocation']},
+      {id:'travail',label:'Ton rythme de vie professionnel',type:'opts',opts:['Sédentaire (bureau)','Actif (debout/terrain)','Mixte','En congé / sans emploi']},
+      {id:'objectif_principal',label:'En une phrase, ce que tu veux vraiment changer',type:'textarea',placeholder:'Ex : Arrêter de me battre contre mon corps, retrouver de l\'énergie...'},
+      {id:'delai',label:'Depuis combien de temps tu vis avec ça ?',type:'opts',opts:['Quelques mois','1-2 ans','3-5 ans','Plus de 5 ans']},
+    ]
+  },
+  {
+    id:'rapport_nourriture',
+    titre:'Ton rapport à la nourriture',
+    desc:'Pas de bon ou mauvais. Juste ce qui est vrai pour toi.',
+    questions:[
+      {id:'nb_regimes',label:'Combien de régimes/approches alimentaires as-tu essayé ?',type:'opts',opts:['Aucun','1-3','4-10','Je ne compte plus']},
+      {id:'dernier_regime',label:'Le dernier truc que tu as essayé',type:'textarea',placeholder:'Ce que c\'était, pourquoi t\'as arrêté...'},
+      {id:'culpabilite',label:'La culpabilité autour de la nourriture — ton niveau',type:'scale',max:10,lbl_min:'Aucune',lbl_max:'Omniprésente'},
+      {id:'aliments_peur',label:'T\'as des aliments que tu t\'interdis ou que tu "crains" ?',type:'textarea',placeholder:'Ex : le sucre, les glucides, les graisses... ou non'},
+      {id:'relation_corps',label:'Ton rapport à ton corps en ce moment',type:'opts',opts:['Guerre ouverte','Indifférence','Tolérance','Acceptation en cours']},
+    ]
+  },
+  {
+    id:'faim_satiete',
+    titre:'Signaux de faim & satiété',
+    desc:'Est-ce que tu entends encore ton corps ?',
+    questions:[
+      {id:'reconnais_faim',label:'Tu reconnais ta vraie faim physique ?',type:'opts',opts:['Rarement','Parfois','Souvent','Presque toujours']},
+      {id:'satiete',label:'Tu t\'arrêtes de manger quand tu es rassasiée ?',type:'opts',opts:['Rarement — je finis toujours','Parfois','Souvent','Oui, naturellement']},
+      {id:'manger_emotions',label:'Tu manges souvent sans vraie faim (stress, ennui, récompense) ?',type:'scale',max:10,lbl_min:'Jamais',lbl_max:'Tout le temps'},
+      {id:'vitesse_repas',label:'Ta vitesse habituelle aux repas',type:'opts',opts:['Très rapide (- de 10 min)','Rapide (10-15 min)','Correct (15-20 min)','Lent (+ de 20 min)']},
+      {id:'contexte_repas',label:'Tu manges plutôt…',type:'opts',opts:['Seule devant un écran','Debout / en faisant autre chose','Assise à table sans distraction','Variable']},
+    ]
+  },
+  {
+    id:'alimentation_habitudes',
+    titre:'Tes repas au quotidien',
+    desc:'Une photo réaliste de ce que tu manges — sans filtre.',
+    questions:[
+      {id:'petit_dej',label:'Ton petit-déjeuner habituel',type:'textarea',placeholder:'Ex : rien du tout / café noir / yaourt + fruits / toast beurre...'},
+      {id:'dejeuner',label:'Ton déjeuner habituel',type:'textarea',placeholder:'Ex : sandwich au bureau / plat cuisiné / cuisine maison...'},
+      {id:'diner',label:'Ton dîner habituel',type:'textarea',placeholder:'Ce que tu manges généralement le soir...'},
+      {id:'grignotage',label:'Le grignotage — ta réalité',type:'textarea',placeholder:'Quand, quoi, dans quel contexte...'},
+      {id:'hydratation',label:'Tu bois combien d\'eau par jour environ ?',type:'opts',opts:['Moins d\'1L','1-1,5L','1,5-2L','Plus de 2L']},
+    ]
+  },
+  {
+    id:'alimentation_detail',
+    titre:'Ce que tu manges en détail',
+    desc:'Pour comprendre ton profil inflammatoire et nutritionnel.',
+    questions:[
+      {id:'viandes',label:'Viandes — lesquelles et à quelle fréquence ?',type:'textarea',placeholder:'Ex : poulet 3x/semaine, bœuf rarement, jambon le midi... ou végétarienne'},
+      {id:'poissons',label:'Poissons & fruits de mer',type:'textarea',placeholder:'Ex : saumon 1x/semaine, thon en boîte souvent, pas du tout...'},
+      {id:'oeufs',label:'Œufs',type:'opts',opts:['Jamais','1-2 par semaine','3-5 par semaine','Presque tous les jours']},
+      {id:'legumes',label:'Légumes — lesquels tu manges régulièrement ?',type:'textarea',placeholder:'Ex : courgettes, carottes, épinards, tomates... ou peu de légumes'},
+      {id:'legumes_freq',label:'Tu manges des légumes à quelle fréquence ?',type:'opts',opts:['Rarement','1 repas/jour','2 repas/jour','À presque chaque repas']},
+      {id:'legumineuses',label:'Légumineuses (lentilles, pois chiches, haricots...)',type:'opts',opts:['Jamais','Rarement','1-2x/semaine','Souvent']},
+      {id:'produits_laitiers',label:'Produits laitiers (lait, yaourt, fromage...)',type:'opts',opts:['Jamais / intolérance','Rarement','Quotidiennement','Plusieurs fois par jour']},
+      {id:'gluten',label:'Produits avec gluten (pain, pâtes, céréales...)',type:'opts',opts:['J\'évite / intolérance','Rarement','Quotidiennement','À chaque repas']},
+      {id:'sucre_ajoute',label:'Sucre ajouté, produits sucrés, desserts',type:'opts',opts:['Jamais','Occasionnellement','Tous les jours','Plusieurs fois par jour']},
+      {id:'ultra_transformes',label:'Produits ultra-transformés (plats préparés, chips, sodas...)',type:'opts',opts:['Jamais','Rarement','Quelques fois par semaine','Quotidiennement']},
+      {id:'cafe_alcool',label:'Café et alcool',type:'textarea',placeholder:'Ex : 2 cafés par jour, vin le week-end... ou aucun des deux'},
+    ]
+  },
+  {
+    id:'digestion',
+    titre:'Digestion & symptômes digestifs',
+    desc:'Ton ventre parle — qu\'est-ce qu\'il dit ?',
+    questions:[
+      {id:'ballonnements',label:'Ballonnements / ventre gonflé après les repas',type:'opts',opts:['Jamais','Parfois','Souvent','Presque toujours']},
+      {id:'transit',label:'Ton transit',type:'opts',opts:['Régulier (1x/jour)','Lent / constipation','Instable / alternance','Diarrhée fréquente']},
+      {id:'energie_repas',label:'Énergie juste après les repas',type:'opts',opts:['Bonne énergie','Coup de barre systématique','Variable','Je ne fais pas attention']},
+      {id:'sucre_aprem',label:'Fringales de sucre ou coup de barre en milieu d\'après-midi ?',type:'opts',opts:['Rarement','Parfois','Souvent','Tous les jours']},
+      {id:'digestion_autres',label:'Autres symptômes digestifs',type:'textarea',placeholder:'Ex : reflux, nausées, douleurs abdominales, gaz... ou rien'},
+    ]
+  },
+  {
+    id:'symptomes_physiques',
+    titre:'Symptômes physiques & inflammation',
+    desc:'Ces signaux aident à identifier inflammation, thyroïde, hormones.',
+    questions:[
+      {id:'frissons',label:'Tu as souvent froid, même quand les autres n\'ont pas froid ?',type:'opts',opts:['Non','Parfois','Souvent','Presque toujours — je suis frileuse chronique']},
+      {id:'cheveux_ongles',label:'Chute de cheveux importante ou ongles cassants / striés ?',type:'opts',opts:['Non','Un peu','Oui clairement','Très marqué']},
+      {id:'peau',label:'Peau sèche, terne, ou problèmes cutanés récurrents ?',type:'opts',opts:['Non','Légèrement','Oui','Très marqué']},
+      {id:'fatigue_matin',label:'Tu te réveilles fatiguée même après une nuit correcte ?',type:'opts',opts:['Rarement','Parfois','Souvent','Presque tous les matins']},
+      {id:'brouillard_mental',label:'Brouillard mental, difficulté à te concentrer ?',type:'opts',opts:['Non','Parfois','Souvent','Quotidiennement']},
+      {id:'gonflements',label:'Rétention d\'eau, gonflements (visage, chevilles, mains) ?',type:'opts',opts:['Non','Rarement','Parfois','Souvent']},
+      {id:'douleurs',label:'Douleurs articulaires, musculaires ou courbatures sans raison ?',type:'opts',opts:['Non','Rarement','Parfois','Souvent']},
+      {id:'poids_efforts',label:'Tu as du mal à perdre du poids malgré des efforts ?',type:'opts',opts:['Non','Un peu','Oui vraiment','C\'est mon problème principal']},
+    ]
+  },
+  {
+    id:'hormones',
+    titre:'Hormones & cycle',
+    desc:'Le cycle influence énormément le métabolisme et l\'alimentation.',
+    questions:[
+      {id:'cycle',label:'Ton cycle menstruel',type:'opts',opts:['Régulier','Irrégulier','Absent (pilule / DIU / autre)','Ménopause / péri-ménopause']},
+      {id:'regles',label:'Tes règles',type:'opts',opts:['Légères','Normales','Abondantes','Très abondantes avec caillots']},
+      {id:'regles_douleurs',label:'Douleurs menstruelles',type:'opts',opts:['Aucune','Légères','Modérées','Intenses / invalidantes']},
+      {id:'spm',label:'Syndrome prémenstruel (humeur, envies alimentaires, seins sensibles...)',type:'scale',max:10,lbl_min:'Aucun',lbl_max:'Très intense'},
+      {id:'poids_cycle',label:'Variations de poids ou gonflement selon la période du cycle ?',type:'opts',opts:['Non','Légères','Oui clairement','Très marquées']},
+      {id:'sopk_endo',label:'SOPK, endométriose, ou autre pathologie gynéco diagnostiquée ?',type:'textarea',placeholder:'Ex : SOPK diagnostiqué en 2021, suspicion d\'endométriose... ou non'},
+      {id:'thyroide',label:'Problèmes thyroïdiens connus ou suspectés ?',type:'opts',opts:['Non / pas de bilan','Hypothyroïdie diagnostiquée','Hyperthyroïdie','Bilan normal mais je suspecte quelque chose']},
+    ]
+  },
+  {
+    id:'stress_sommeil',
+    titre:'Stress & sommeil',
+    desc:'Deux piliers qui sabotent silencieusement le métabolisme.',
+    questions:[
+      {id:'stress_niveau',label:'Ton niveau de stress au quotidien',type:'scale',max:10,lbl_min:'Zen',lbl_max:'En surrégime constant'},
+      {id:'stress_source',label:'La principale source de stress en ce moment',type:'textarea',placeholder:'Travail, relations, finances, santé, incertitude...'},
+      {id:'sommeil_qualite',label:'Qualité de ton sommeil',type:'opts',opts:['Bon (7-8h, reposant)','Court mais correct','Long mais pas reposant','Mauvais / insomnies']},
+      {id:'endormissement',label:'T\'endors-tu facilement ?',type:'opts',opts:['Oui facilement','Parfois du mal','Souvent du mal','Insomnies d\'endormissement régulières']},
+      {id:'stress_nourriture',label:'Quand tu es stressée, tu as tendance à…',type:'opts',opts:['Manger plus / grignoter','Manger moins / oublier','Manger du sucre / gras','Pas de changement']},
+    ]
+  },
+  {
+    id:'psycho_objectifs',
+    titre:'Profil psycho & objectifs',
+    desc:'Ce qui se passe dans ta tête — et ce que tu veux vraiment.',
+    questions:[
+      {id:'perfectionnisme',label:'Le perfectionnisme — c\'est toi ?',type:'scale',max:10,lbl_min:'Pas du tout',lbl_max:'Totalement'},
+      {id:'controle',label:'Besoin de contrôle sur ton alimentation / ton corps',type:'scale',max:10,lbl_min:'Aucun',lbl_max:'Très fort'},
+      {id:'voix_interieure',label:'Comment ta voix intérieure te parle quand tu "craques" ?',type:'textarea',placeholder:'Ex : "t\'es nulle, encore raté", "c\'est sans espoir"...'},
+      {id:'profil',label:'Tu te reconnais dans lequel de ces profils ?',type:'opts',opts:['Mangeuse émotionnelle','Hyper-contrôlante','Tout-ou-rien','Yoyo chronique','Déconnectée de son corps']},
+      {id:'objectif_corps',label:'Objectif physique concret',type:'textarea',placeholder:'Ex : perdre 8kg, retrouver de l\'énergie, réduire les ballonnements...'},
+      {id:'objectif_mental',label:'Objectif sur ton rapport à la nourriture / ton corps',type:'textarea',placeholder:'Ex : arrêter de culpabiliser, manger sans anxiété...'},
+      {id:'besoin_soutien',label:'Ce dont tu as le plus besoin dans cet accompagnement',type:'opts',opts:['Être comprise sans jugement','Des outils concrets','Qu\'on m\'explique le pourquoi','Être tenue responsable']},
+      {id:'message_lucie',label:'Ce que tu veux que Lucie sache — ce qui n\'est pas dans les cases',type:'textarea',placeholder:'Dis-lui ce que tu veux qu\'elle comprenne vraiment...'},
+    ]
+  }
+];
+
+let intakeStep=0;
+let intakeAnswers={};
+let intakeOptSelections={};
+
+function renderQuestionnaire(){
+  const data=getClientDataCurrent();
+  const el=document.getElementById('questionnaire-content');
+  if(!el)return;
+
+  // Already submitted
+  if(data.questionnaireSubmitted){
+    el.innerHTML=`<div class="q-intake-submitted">
+      <div style="font-size:36px;margin-bottom:12px;">📋✨</div>
+      <h3>Questionnaire envoyé !</h3>
+      <p>Lucie a reçu tes réponses et prépare ton analyse personnalisée.<br>Tu la recevras dans ton espace dans les 72h. 🌿</p>
+    </div>`;
+    return;
+  }
+
+  const section=INTAKE_SECTIONS[intakeStep];
+  const total=INTAKE_SECTIONS.length;
+  const pct=Math.round(intakeStep/total*100);
+
+  let questionsHtml=section.questions.map(q=>{
+    const saved=intakeAnswers[q.id]||'';
+    let inputHtml='';
+    if(q.type==='input'){
+      inputHtml=`<input class="q-intake-input" id="qi-${q.id}" placeholder="${q.placeholder||''}" value="${saved}"/>`;
+    } else if(q.type==='textarea'){
+      inputHtml=`<textarea class="q-intake-textarea" id="qi-${q.id}" placeholder="${q.placeholder||''}">${saved}</textarea>`;
+    } else if(q.type==='opts'){
+      inputHtml=`<div class="q-intake-opts">${q.opts.map(o=>`<button class="q-intake-opt ${(intakeOptSelections[q.id]||saved)===o?'selected':''}" onclick="selectIntakeOpt('${q.id}','${o.replace(/'/g,"\\'")}',this)">${o}</button>`).join('')}</div>`;
+    } else if(q.type==='scale'){
+      const selVal=intakeOptSelections[q.id]||parseInt(saved)||null;
+      const btns=[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="q-intake-scale-btn ${selVal===n?'selected':''}" onclick="selectIntakeScale('${q.id}',${n},this)">${n}</button>`).join('');
+      inputHtml=`<div class="q-intake-scale"><span class="q-intake-scale-lbl">${q.lbl_min||'1'}</span><div class="q-intake-scale-btns">${btns}</div><span class="q-intake-scale-lbl">${q.lbl_max||'10'}</span></div>`;
+    }
+    return`<div class="q-intake-item"><label class="q-intake-label">${q.label}</label>${inputHtml}</div>`;
+  }).join('');
+
+  el.innerHTML=`
+    <div class="q-intake-progress-lbl">Section ${intakeStep+1} sur ${total} — ${section.titre}</div>
+    <div class="q-intake-progress"><div class="q-intake-progress-fill" style="width:${pct}%"></div></div>
+    <div class="q-intake-section">
+      <div class="q-intake-section-title">${section.titre}</div>
+      <div class="q-intake-section-desc">${section.desc}</div>
+      ${questionsHtml}
+    </div>
+    <div class="q-intake-nav">
+      ${intakeStep>0?`<button class="btn-done" onclick="intakePrev()">← Précédent</button>`:''}
+      ${intakeStep<total-1
+        ?`<button class="btn-lucie" onclick="intakeNext()">Suivant →</button>`
+        :`<button class="btn-lucie" onclick="intakeSubmit()">Envoyer à Lucie ✨</button>`
+      }
+      <span class="q-intake-step-lbl">${intakeStep+1}/${total}</span>
+    </div>`;
+}
+
+function selectIntakeOpt(qId,val,el){
+  intakeOptSelections[qId]=val;
+  el.closest('.q-intake-opts').querySelectorAll('.q-intake-opt').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectIntakeScale(qId,val,el){
+  intakeOptSelections[qId]=val;
+  el.closest('.q-intake-scale-btns').querySelectorAll('.q-intake-scale-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function collectIntakeStep(){
+  const section=INTAKE_SECTIONS[intakeStep];
+  section.questions.forEach(q=>{
+    if(q.type==='input'||q.type==='textarea'){
+      const el=document.getElementById('qi-'+q.id);
+      if(el)intakeAnswers[q.id]=el.value;
+    } else if(q.type==='opts'||q.type==='scale'){
+      if(intakeOptSelections[q.id]!==undefined)intakeAnswers[q.id]=intakeOptSelections[q.id];
+    }
+  });
+}
+function intakeNext(){
+  collectIntakeStep();
+  intakeStep++;
+  renderQuestionnaire();
+  window.scrollTo(0,0);
+}
+function intakePrev(){
+  collectIntakeStep();
+  intakeStep--;
+  renderQuestionnaire();
+  window.scrollTo(0,0);
+}
+async function intakeSubmit(){
+  collectIntakeStep();
+  const data=getClientDataCurrent();
+  data.questionnaireAnswers=intakeAnswers;
+  data.questionnaireSubmitted=new Date().toISOString();
+  await setClientData(currentClientCode,data);
+  renderQuestionnaire();
+}
+
+async function renderAdminQuestionnaires(){
+  const clients=await getAllClients();
+  const el=document.getElementById('admin-questionnaires-list');
+  if(!el)return;
+  const rows=[];
+  for(const c of clients){
+    const data=await getClientData(c.code);
+    if(data&&data.questionnaireSubmitted){
+      rows.push({prenom:c.prenom,code:c.code,submitted:data.questionnaireSubmitted,answers:data.questionnaireAnswers||{}});
+    }
+  }
+  if(!rows.length){el.innerHTML='<p style="font-family:\'Caveat\',cursive;font-size:15px;color:var(--ink-faint);">Aucun questionnaire soumis pour l\'instant.</p>';return;}
+  el.innerHTML=rows.map((r,i)=>{
+    const date=new Date(r.submitted).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+    const sectionsHtml=INTAKE_SECTIONS.map(s=>{
+      const items=s.questions.map(q=>{
+        const a=r.answers[q.id];
+        if(!a)return'';
+        return`<div class="aq-item"><div class="aq-q">${q.label}</div><div class="aq-a">${a}</div></div>`;
+      }).filter(Boolean).join('');
+      return items?`<div class="aq-section-title">${s.titre}</div>${items}`:'';
+    }).join('');
+    return`<div class="admin-questionnaire">
+      <div class="aq-hdr" onclick="toggleAq(${i})">
+        <span class="aq-name">${r.prenom}</span>
+        <span class="aq-date">soumis le ${date}</span>
+        <span class="aq-badge">📋 À analyser</span>
+      </div>
+      <div class="aq-body" id="aq-${i}">${sectionsHtml}</div>
+    </div>`;
+  }).join('');
+}
+function toggleAq(i){
+  const el=document.getElementById('aq-'+i);
+  if(el)el.classList.toggle('open');
+}
+
+// ── GUIDE DATA ──
+const SEMAINES=[
+  {
+    id:1,
+    titre:"Comprendre pourquoi tu manges trop vite",
+    desc:"Les neurosciences derrière tes habitudes alimentaires",
+    contenu:[
+      {type:'texte',titre:'Le délai de satiété',corps:`Ton estomac et tes intestins envoient des signaux de satiété à ton cerveau — mais ces signaux mettent <strong>15 à 20 minutes</strong> pour arriver. Si tu manges ton repas en 7 minutes, tu continues d'avaler alors que ton corps a déjà ce qu'il lui faut. Résultat : tu te sens "trop pleine" après coup.\n\nTu as besoin de <strong>8 à 12 semaines de pratique régulière</strong> pour que tes nouveaux comportements deviennent des habitudes naturelles. Chaque repas conscient renforce de nouvelles connexions dans ton cerveau — il se reprogramme.`},
+      {type:'texte',titre:'Le piège de la dopamine',corps:`Les aliments ultra-transformés (combo sel-sucre-gras) déclenchent une libération massive de dopamine. La dopamine, c'est le neurotransmetteur du "je veux ça maintenant". Mais la dopamine crée l'<strong>envie</strong>, pas la satisfaction.\n\nC'est pour ça que tu peux finir un paquet de biscuits sans vraiment en profiter. Chaque bouchée promet du plaisir mais le délivre que brièvement. Ton cerveau a évolué pour un monde de rareté — aujourd'hui t'es sur-stimulée en permanence. Ce n'est pas de ta faute.`},
+      {type:'highlight',corps:`💡 Test rapide : Avant de manger, demande-toi : "Si on me proposait une pomme ou du brocoli, j'en voudrais ?" → Si OUI : faim homéostasique (vraie faim physique). → Si NON : faim hédonique (envie déclenchée par un stimulus).`},
+    ],
+    pratique:{titre:'Le journal d\'observation — semaine 1',desc:'Pendant 7 jours, note après chaque repas : niveau de faim avant (1-10), contexte (où, avec quoi, émotion), vitesse (lent/moyen/rapide). Tu notes pour identifier des schémas, pas pour te juger.',placeholder:'Mes observations de la semaine... Qu\'est-ce que j\'ai remarqué sur mes habitudes ?'},
+    checkin:[
+      {id:'faim',label:'J\'arrive à évaluer ma faim avant de manger',opts:['Jamais','Parfois','Souvent','Toujours']},
+      {id:'vitesse',label:'Je mange plus lentement qu\'avant',opts:['Pas du tout','Un peu','Oui','Vraiment oui']},
+      {id:'global',label:'Sur 10, où j\'en suis cette semaine ?',type:'scale',max:10},
+    ]
+  },
+  {
+    id:2,
+    titre:"Le repas de 20 minutes",
+    desc:"Pourquoi 20 minutes et 9 astuces pour y arriver",
+    contenu:[
+      {type:'texte',titre:'Pourquoi 20 minutes ?',corps:`C'est le temps minimum pour que les signaux de satiété atteignent ton cerveau. En-dessous, tu manges à l'aveugle. Ce n'est pas une règle arbitraire — c'est de la biologie.\n\nManger vite <strong>maximise la stimulation mais minimise la satisfaction</strong>. Manger lentement permet d'atteindre une satisfaction plus profonde avec souvent moins de quantité.`},
+      {type:'highlight',corps:`✦ 9 astuces pour atteindre 20 minutes :\n1. Le timer inversé — règle 20 min au début du repas\n2. La rotation des couverts — fourchette, cuillère, baguettes\n3. Main non-dominante — maladroit = plus lent\n4. Compte les mastications — vise 20-30 par bouchée\n5. Le set de table "sacré" — toujours le même endroit\n6. Les 5 sens — regarde, sens, pose, mâche, avale\n7. Le commentateur — décris chaque bouchée mentalement\n8. La synchro de groupe — cale-toi sur le plus lent\n9. L'épisode de 20 minutes — une série légère = durée repas`},
+    ],
+    pratique:{titre:'Choisis 1 astuce et teste-la tous les jours',desc:'Pas 9. Juste 1. Celle qui te semble la plus faisable dans ta vie cette semaine. Note ce que tu observes.',placeholder:'L\'astuce que j\'ai choisie et ce que j\'ai remarqué...'},
+    checkin:[
+      {id:'duree',label:'Durée moyenne de mes repas cette semaine',opts:['- de 10 min','10-15 min','15-20 min','+ de 20 min']},
+      {id:'astuce',label:'J\'ai utilisé mon astuce',opts:['Jamais','1-2 fois','3-5 fois','Tous les jours']},
+      {id:'global',label:'Sur 10, où j\'en suis ?',type:'scale',max:10},
+    ]
+  },
+  {
+    id:3,
+    titre:"Le protocole pré-repas",
+    desc:"2 minutes avant de manger qui changent tout",
+    contenu:[
+      {type:'texte',titre:'Avant de toucher à ton assiette',corps:`Prends 2 minutes.\n\n<strong>1. Assieds-toi complètement.</strong> Pose tes deux mains à plat sur la table. Regarde ton assiette sans jugement.\n\n<strong>2. Ferme les yeux.</strong> Porte ton attention sur ton ventre. Sur une échelle de 1 à 10, où tu en es ? Ne juge pas le chiffre. Juste observe.\n\n<strong>3. Trois respirations profondes.</strong> Inspire par le nez (4 temps). Expire par la bouche (6 temps). Laisse tes épaules descendre. Ton système nerveux se calme, ton corps est prêt à recevoir la nourriture.\n\n<strong>4. Une intention simple.</strong> "Je vais manger en remarquant ce que je ressens." L'important c'est de poser une intention.`},
+      {type:'highlight',corps:`⚡ Version express 30 secondes : Une respiration profonde. Tu regardes ton assiette 10 secondes. Tu te dis : "Je ralentis."`},
+    ],
+    pratique:{titre:'Le protocole pré-repas tous les jours',desc:'Essaie la version complète au dîner. La version express au déjeuner. Note comment ça change l\'expérience du repas.',placeholder:'Comment je me suis sentie avant vs après le protocole...'},
+    checkin:[
+      {id:'proto',label:'J\'ai fait le protocole pré-repas',opts:['Jamais','Quelques fois','Souvent','À presque chaque repas']},
+      {id:'effet',label:'J\'ai ressenti un effet',opts:['Non','Un peu','Oui','Vraiment oui']},
+      {id:'global',label:'Sur 10, où j\'en suis ?',type:'scale',max:10},
+    ]
+  },
+  {
+    id:4,
+    titre:"La pause mi-repas",
+    desc:"Le check-in à mi-assiette qui recalibre tout",
+    contenu:[
+      {type:'texte',titre:'À mi-assiette, pose tes couverts',corps:`Attends 60 secondes. Respire un bon coup. Trois questions :\n\n<strong>État de l'estomac ?</strong> Vide / Confortable / Légèrement plein / Tendu / Trop plein\n\n<strong>Niveau d'énergie ?</strong> Encore cette faiblesse de faim ? Ou l'énergie revient-elle ?\n\n<strong>Raison de continuer ?</strong> Je continue car j'ai encore faim OU par habitude / goût / peur de manquer ?\n\nLe but n'est pas forcément d'arrêter. C'est de <strong>développer la conscience</strong>. Au fur et à mesure, cette pause devient un moment de recalibrage naturel.`},
+      {type:'texte',titre:'Comment savoir quand s\'arrêter ?',corps:`<strong>Signaux de satiété (écoute-les) :</strong> Le goût devient moins intense, tu respires plus facilement, l'estomac est confortablement plein, tu penses à autre chose.\n\n<strong>Faux signaux (ignore-les) :</strong> "Il reste 3 bouchées, ce serait dommage" / "J'ai payé pour, je dois finir" / "Il ne faut pas gaspiller"\n\n💡 L'astuce du doggy bag mental : "Je peux remanger de ça demain." La nourriture ne disparaît pas de la planète.`},
+      {type:'highlight',corps:`Semaine 4, pratique progressive : Laisse 2 bouchées dans l'assiette à chaque repas. Juste 2. Pour prouver que c'est possible. Observer : il ne se passe rien de terrible.`},
+    ],
+    pratique:{titre:'La pause mi-repas + laisser 2 bouchées',desc:'Les deux pratiques ensemble cette semaine. Note ce que tu ressens quand tu poses les couverts à mi-repas.',placeholder:'Ce que j\'ai observé à mi-repas... Et les 2 bouchées laissées ?'},
+    checkin:[
+      {id:'pause',label:'J\'ai fait la pause mi-repas',opts:['Jamais','Quelques fois','Souvent','Presque toujours']},
+      {id:'bouchees',label:'J\'ai laissé 2 bouchées',opts:['Jamais','Quelques fois','Souvent','À chaque repas']},
+      {id:'global',label:'Sur 10, où j\'en suis ?',type:'scale',max:10},
+    ]
+  },
+  {
+    id:5,
+    titre:"Les 5 portes de la pleine conscience",
+    desc:"Comment revenir au présent quand l'esprit s'échappe",
+    contenu:[
+      {type:'texte',titre:'Ton esprit va divaguer. C\'est normal.',corps:`Ça arrive toutes les 2-3 minutes au début. L'objectif n'est pas d'avoir un esprit vide — c'est de <strong>revenir</strong> chaque fois qu'il s'échappe. Choisis une seule porte d'entrée :`},
+      {type:'highlight',corps:`🚪 Porte 1 — LA RESPIRATION : "Je respire en mangeant." L'ancre la plus simple.\n🚪 Porte 2 — LES SENSATIONS CORPORELLES : Contact des pieds au sol, position du dos, mains sur les couverts.\n🚪 Porte 3 — LES SAVEURS : "Qu'est-ce que je goûte maintenant ?" Salé ? Sucré ? Amer ?\n🚪 Porte 4 — LES TEXTURES : Croquant / fondant / fibreux / crémeux / chaud / froid ?\n🚪 Porte 5 — LES PENSÉES : Remarque "Tiens, je pense à ma réunion." Ne combats pas. Reviens gentiment aux sensations.`},
+      {type:'texte',titre:'Le repas en silence (pratique avancée)',corps:`1 repas par semaine dans le silence total. Pas de musique, pas de téléphone. Juste toi et ton assiette.\n\nMinute 1-5 : Inconfort, envie de prendre le téléphone. Minute 5-10 : Tu commences à vraiment goûter. Minute 10-20 : Quelque chose de différent — comme une méditation active.\n\n<strong>Si c'est trop</strong>, commence par 5 minutes de silence au début du repas.`},
+    ],
+    pratique:{titre:'L\'exercice de la bouchée parfaite',desc:'1 fois cette semaine, prends 5 minutes pour manger UN seul aliment que tu aimes. Regarde-le, sens-le, touche-le, dépose-le sans mâcher, puis mâche 30 fois. Décris l\'expérience.',placeholder:'L\'aliment que j\'ai choisi et ce que j\'ai vécu...'},
+    checkin:[
+      {id:'porte',label:'J\'ai utilisé une porte de pleine conscience',opts:['Jamais','Quelques fois','Souvent','Régulièrement']},
+      {id:'silence',label:'J\'ai fait le repas en silence',opts:['Pas encore','J\'ai essayé','Oui, 5 min','Oui, repas entier']},
+      {id:'global',label:'Sur 10, où j\'en suis ?',type:'scale',max:10},
+    ]
+  },
+  {
+    id:6,
+    titre:"Manger ses émotions — la règle des 10 minutes",
+    desc:"Élargir ses options sans interdire le manger émotionnel",
+    contenu:[
+      {type:'texte',titre:'Le manger émotionnel n\'est pas une faiblesse',corps:`Manger pour gérer le stress, l'ennui, la tristesse c'est une <strong>stratégie d'adaptation apprise</strong>. Elle ne fonctionne qu'à très court terme. Le but n'est pas d'interdire le manger émotionnel. C'est d'élargir tes options. Parfois, manger sera la bonne réponse. Mais pas toujours — maintenant, t'as le choix.`},
+      {type:'highlight',corps:`⏱️ La règle des 10 minutes :\n\nÉtape 1 (10 secondes) : Remarque "J'ai envie de manger mais pas faim." Nomme l'émotion.\n\nÉtape 2 (10 minutes) : Choisis UNE alternative — marche rapide / appeler quelqu'un / respiration 4-7-8 / t'envelopper d'une couverture chaude / danser sur une chanson.\n\nÉtape 3 (après 10 min) : "Est-ce que j'ai encore envie de manger ?" Si oui → mange, mais consciemment. Si non → tu viens d'apprendre que l'envie peut passer.`},
+    ],
+    pratique:{titre:'Observer mes déclencheurs émotionnels',desc:'Cette semaine, chaque fois que tu as envie de manger sans vraie faim, note : quelle émotion, quel contexte, quelle heure. Tu cherches des patterns, pas des excuses.',placeholder:'Mes observations sur le manger émotionnel cette semaine...'},
+    checkin:[
+      {id:'reconnu',label:'J\'ai reconnu le manger émotionnel',opts:['Jamais','1 fois','2-3 fois','Plusieurs fois']},
+      {id:'alternative',label:'J\'ai testé une alternative',opts:['Non','1 fois','2-3 fois','Souvent']},
+      {id:'global',label:'Sur 10, où j\'en suis ?',type:'scale',max:10},
+    ]
+  },
+  {
+    id:7,
+    titre:"Quand tu \"craques\" — le protocole post-rechute",
+    desc:"Ce n'est pas un échec, c'est une information",
+    contenu:[
+      {type:'texte',titre:'Ça va arriver',corps:`Tu vas manger rapidement, distraitement, trop. Ce n'est pas un échec, c'est normal. Le problème n'est pas de "craquer" — c'est ce qu'on se dit après.`},
+      {type:'highlight',corps:`📋 Protocole post-rechute (dans les 24h) :\n\n1. Reconnaissance factuelle : "J'ai mangé vite/distraitement hier soir." Point. Pas "je suis nulle".\n2. Enquête curieuse : Qu'est-ce qui se passait avant ? Où j'étais ? Quelle heure ? J'étais affamée ?\n3. Extraction de la leçon : "Quand je suis très fatiguée, je mange vite."\n4. Plan micro-ajusté : "La prochaine fois que [déclencheur], je vais essayer [alternative très petite]."\n5. Réengagement : Au prochain repas, je recommence. Pas demain. Pas lundi. Au prochain repas.`},
+      {type:'highlight',corps:`💚 Mantra : "Je ne peux pas rattraper un repas mangé rapidement en sautant le suivant. Je peux seulement recommencer avec bienveillance."`},
+    ],
+    pratique:{titre:'Écrire ton protocole personnalisé post-rechute',desc:'Écris tes déclencheurs principaux que tu as identifiés + ta phrase d\'ancrage pour les moments difficiles + ton plan micro-ajusté.',placeholder:'Mes déclencheurs, mon plan, ma phrase d\'ancrage...'},
+    checkin:[
+      {id:'rechute',label:'J\'ai utilisé le protocole après un craquage',opts:['Pas eu à l\'utiliser','Je l\'ai oublié','Je l\'ai essayé','Ça m\'a aidé']},
+      {id:'bienveillance',label:'Je me suis parlé avec bienveillance',opts:['Pas vraiment','Un peu','Oui','Vraiment oui']},
+      {id:'global',label:'Sur 10, où j\'en suis ?',type:'scale',max:10},
+    ]
+  },
+  {
+    id:8,
+    titre:"Mesurer autrement le progrès",
+    desc:"Oublie la balance — voici comment vraiment mesurer",
+    contenu:[
+      {type:'texte',titre:'Oublie un peu la balance',corps:`Les calories, la "perfection" — commence à mesurer ton bien-être autrement. Le vrai progrès dans cette pratique n'est pas visible sur une balance.`},
+      {type:'highlight',corps:`📊 Check-in hebdomadaire (5 minutes chaque dimanche) :\n\n✦ Combien de repas assis cette semaine ?\n✦ Combien de fois j'ai remarqué ma faim avant de manger ?\n✦ Combien de fois j'ai fait la pause mi-repas ?\n✦ Je me suis sentie physiquement mieux après les repas ?\n✦ T'as eu des moments où t'as vraiment goûté ?\n\nSi tu réponds "oui" à au moins 2 questions → tu progresses.`},
+      {type:'texte',titre:'L\'échelle de conscience (0-10)',corps:`<strong>0</strong> = Pilote automatique total (debout devant le frigo, 3 minutes)\n<strong>5</strong> = Assise, quelques pauses, un peu consciente\n<strong>7</strong> = Vraiment présente la moitié du temps → EXCELLENT\n<strong>10</strong> = La bouchée parfaite\n\nObjectif réaliste : 1-2 repas/semaine à 8-10, 4-5 repas à 5-7, les autres à 3-4. <strong>Passer de 2 à 5 change tout.</strong>`},
+    ],
+    pratique:{titre:'Mon premier check-in hebdomadaire',desc:'Fais le check-in complet pour la semaine qui vient de passer. Note une victoire, même petite.',placeholder:'Mon check-in : repas assis, faim remarquée, pause mi-repas, ressenti physique, moments de goût... Et ma victoire de la semaine !'},
+    checkin:[
+      {id:'checkin',label:'J\'ai fait le check-in hebdomadaire',opts:['Non','J\'ai commencé','Oui, en partie','Oui, complet']},
+      {id:'balance',label:'J\'ai moins focalisé sur la balance',opts:['Non','Un peu','Oui','Vraiment']},
+      {id:'global',label:'Sur 10, où j\'en suis ?',type:'scale',max:10},
+    ]
+  },
+  {
+    id:9,
+    titre:"Ancrer pour la vie",
+    desc:"Les pratiques de maintenance et ton aide-mémoire express",
+    contenu:[
+      {type:'texte',titre:'Après 3 à 6 mois',corps:`Certaines choses deviennent automatiques. C'est ça, l'objectif. Pas de te forcer toute ta vie — mais que le ralentissement devienne ton état naturel.`},
+      {type:'highlight',corps:`📋 Aide-mémoire EXPRESS :\n\nAVANT le repas : 3 respirations → Scan de faim (1-10) → Intention simple\nPENDANT : Durée 20 min → Pause mi-repas\nAPRÈS : 10 secondes de silence → Comment je me sens physiquement ?\n\nMENSUEL : Relis tes notes. Qu'est-ce qui a été facile/difficile ?\nTOUS LES 3 MOIS : Refais la bouchée parfaite. Réactive une pratique oubliée.\nTOUS LES ANS : Bilan complet. Compare avec qui tu étais il y a un an.`},
+      {type:'texte',titre:'Ce que tu retiens',corps:`T'as maintenant tous les outils. Mais écoute : c'est pas une performance, c'est une <strong>pratique</strong>.\n\nIl y aura des jours où tu mangeras en mode présence totale. Et des jours où tu finiras ton plat en 5 minutes devant ton écran. Ce n'est pas grave. C'est la vie.\n\nL'important, c'est pas d'être parfaite, c'est de <strong>continuer à essayer</strong>. Chaque repas est une nouvelle chance.`},
+      {type:'highlight',corps:`💚 3 trucs à retenir :\n1. 20 minutes minimum — ton corps a besoin de temps pour te parler.\n2. 0 culpabilité — t'es en train d'apprendre, pas de te juger.\n3. Le prochain repas — c'est toujours une nouvelle chance de recommencer.`},
+    ],
+    pratique:{titre:'Ta lettre à toi-même dans 3 mois',desc:'Écris une lettre à la version de toi dans 3 mois. Qu\'est-ce que tu espères qu\'elle a changé ? Comment tu veux qu\'elle se sente à table ?',placeholder:'Chère moi dans 3 mois...'},
+    checkin:[
+      {id:'integre',label:'Ces pratiques font partie de ma vie',opts:['Pas encore','Un peu','Oui pour certaines','Vraiment oui']},
+      {id:'fierte',label:'Je suis fière du chemin parcouru',opts:['Pas vraiment','Un peu','Oui','Vraiment oui']},
+      {id:'global',label:'Sur 10, où j\'en suis après 9 semaines ?',type:'scale',max:10},
+    ]
+  }
+];
+
+const EXOS=[
+  {id:1,phase:"Phase 1 — Comprendre ton histoire",icon:"🕰️",title:"Mon Histoire avec la Nourriture",desc:"Avant de changer quoi que ce soit, comprendre d'où ça vient.",questions:["Comment était ta relation à la nourriture enfant ?","Est-ce qu'on te forçait à finir ton assiette ?","Tu te souviens d'un commentaire sur ton corps ?","Ton premier régime — quel âge, pourquoi ?","Un événement marquant pendant l'enfance/ado ?","Comment tu te sentais dans ton corps à cette période ?","Quand as-tu commencé à te soucier de ton poids ?","Des schémas qui se répètent ?","Quand as-tu commencé à dire 'ça marchera jamais pour moi' ?","Quelle émotion domine quand tu penses à ton corps aujourd'hui ?","Combien de régimes ? Ton poids le plus bas / le plus haut ?"],prompt:"Tu es Lucie, naturopathe holistique. Envoie un message d'encouragement chaleureux de 2-3 phrases après l'exercice 1. Mentionne un élément précis de ce qu'elle a partagé. Termine par une phrase motivante. Pas de liste."},
+  {id:2,phase:null,icon:"⭕",title:"Mon Cercle de Blocages",desc:"Visualiser et prioriser tes blocages.",questions:["Tes blocages physiques ?","Tes blocages émotionnels ?","Tes blocages mentaux/croyances ?","Tes blocages pratiques ?","Qu'est-ce qui revient dans plusieurs catégories ?"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 2."},
+  {id:3,phase:null,icon:"🎁",title:"Les Bénéfices Cachés",desc:"Chaque comportement qu'on garde nous apporte quelque chose.",questions:["Quel comportement tu voudrais changer ?","Qu'est-ce qu'il t'apporte ?","Qu'est-ce qu'il te coûte ?","Si tu changeais demain, qu'est-ce que tu perdrais ?","Comment obtenir le même bénéfice autrement ?"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 3."},
+  {id:4,phase:"Phase 2 — Travailler les croyances",icon:"⚖️",title:"Le Tribunal des Croyances",desc:"Mettre une croyance limitante en procès.",questions:["Quelle croyance tu mets en procès ?","Les preuves POUR","Les preuves CONTRE","D'où vient cette croyance ?","Comment t'a-t-elle protégée ?","Si elle était fausse, comment tu vivrais ?"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 4."},
+  {id:5,phase:null,icon:"🔍",title:"Les Distorsions Cognitives",desc:"Repérer les distorsions c'est s'en libérer.",questions:["Une situation récente avec une pensée négative","La pensée exacte","La distorsion reconnue ?","Une pensée plus équilibrée ?"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 5."},
+  {id:6,phase:null,icon:"😈",title:"Dialogue avec mon Saboteur",desc:"Le saboteur intérieur a une voix.",questions:["Comment s'appelle ton saboteur ?","À quoi il ressemble ?","Qu'est-ce qu'il te dit ?","Dans quelles situations ?","Écris-lui une lettre.","Que te répond-il ?"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 6."},
+  {id:7,phase:null,icon:"💛",title:"L'Autocompassion",desc:"On se parle souvent d'une façon qu'on n'accepterait jamais.",questions:["Comment tu te parles quand tu 'craques' ?","Tu parlerais comme ça à une amie ?","La phrase la plus dure que tu te dis ?","Réécris-la avec bienveillance","Qu'est-ce qui rend difficile cette bienveillance ?"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 7."},
+  {id:8,phase:"Phase 3 — Reconstruire un rapport positif",icon:"📖",title:"Thérapie Narrative",desc:"Tu n'es pas ta relation difficile avec la nourriture.",questions:["L'histoire dominante que tu te dis","Qui est l'héroïne ?","Les exceptions ?","Si tu étais l'auteure ?","Qui tu es en dehors de cette histoire ?"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 8."},
+  {id:9,phase:null,icon:"🗺️",title:"Ma Carte de Gratitude",desc:"Une vraie exploration de ce que ton corps fait bien.",questions:["Ce que ton corps te permet ?","3 choses que ton corps accomplit bien","Une partie de ton corps pour laquelle tu as de la gratitude ?","Ce que ton corps a traversé ?","Si ton corps pouvait te parler ?"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 9."},
+  {id:10,phase:"Phase 4 — Passer à l'action",icon:"🏔️",title:"Ma Pyramide de Fondations",desc:"Identifier les piliers sur lesquels construire.",questions:["Sur 1-10 : sommeil / stress / hydratation / mouvement / nourriture / corps","Le pilier le plus solide ?","Le pilier le plus fragile ?","Ton objectif global précis","3 micro-objectifs dans les 30 prochains jours"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 10."},
+  {id:11,phase:null,icon:"🧭",title:"Ma Boussole Alimentaire",desc:"Pas d'interdits. Une matrice pour orienter.",questions:["Ce que tu voudrais réduire ?","Pourquoi ?","Ce que tu voudrais augmenter ?","Pourquoi ?","UNE seule chose cette semaine ?"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 11."},
+  {id:12,phase:null,icon:"📜",title:"Mon Contrat avec Moi-Même",desc:"Un engagement envers toi-même, avec bienveillance.",questions:["3 choses concrètes cette semaine","Une phrase négative à ne plus te dire","Si tu 'craques', comment tu vas te parler ?","Ta phrase d'ancrage","Signe : ton prénom et la date"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 12."},
+  {id:13,phase:null,icon:"💎",title:"Mes Ressources Personnelles",desc:"Tu as plus de ressources que tu ne le crois.",questions:["5 qualités que tu as","Ce que tu as déjà réussi à changer","Les personnes sur qui tu peux compter","Ce qui te redonne de l'énergie","Ce qui te fait te sentir bien dans ton corps"],prompt:"Tu es Lucie. Message d'encouragement 2-3 phrases après exercice 13."},
+  {id:14,phase:"Phase 5 — S'engager",icon:"🌟",title:"Mon Engagement Final",desc:"Une lettre à la version de toi que tu veux devenir.",questions:["Ce que tu as appris sur toi-même","Ce qui a le plus changé","Une lettre à toi qui a commencé","Ce que tu veux continuer à travailler","Ton engagement pour les 3 prochains mois"],prompt:"Tu es Lucie. Message de célébration sincère et chaleureux, 3-4 phrases, pour la fin du programme."}
+];
+
+const SUPABASE_URL='https://mtfilvitxllhwmbhnyyt.supabase.co';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im10Zmlsdml0eGxsaHdtYmhueXl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0NDk3ODgsImV4cCI6MjA4ODAyNTc4OH0.kVby8Vetcj2hciC8iXgjSLxq4Dyk0HXjbxnqeMtv5hk';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ADMIN_CODE='LUCIE2024';
+const ANTHROPIC_KEY=''; // ← Colle ta clé API Anthropic ici
+let currentMode=null,currentClientCode=null,clientCache=null,adminSelectedCode=null,msgSubscription=null,ficheClientCode=null;
+
+// ── DATA ──
+async function getClientData(code){
+  const{data,error}=await sb.from('clients').select('*').eq('code',code).single();
+  if(error||!data)return null;
+  return{prenom:data.prenom,code:data.code,protocole:data.protocole||'',axes:data.axes||[],completed:data.completed||[],answers:data.answers||{},aiResponses:data.ai_responses||{},journalEntries:data.journal_entries||[],guideCompleted:data.guide_completed||[],guideAnswers:data.guide_answers||{},guideCheckins:data.guide_checkins||{},jalimEntries:data.jalim_entries||[],questionnaireAnswers:data.questionnaire_answers||{},questionnaireSubmitted:data.questionnaire_submitted||null,problematiques:data.problematiques||[],restrictions:data.restrictions||'',allergies:data.allergies||'',ethique:data.ethique||[],objectifMois:data.objectif_mois||'',objectifSemaine:data.objectif_semaine||'',coursesChecked:data.courses_checked||[],coursesTexte:data.courses_texte||'',analyses:data.analyses||[],phyto:data.phyto||'',psycho:data.psycho||'',alimentationPrivilegie:data.alimentation_privilegie||'',sommeil:data.sommeil||'',sport:data.sport||'',hygiene:data.hygiene||'',psychoQuestion:data.psycho_question||'',assignedExos:data.assigned_exos||[],trackerDaily:data.tracker_daily||{},complementsDone:data.complements_done||{},reflexionSemaine:data.reflexion_semaine||''};
+}
+async function setClientData(code,d){
+  clientCache=d;
+  const update={protocole:d.protocole,axes:d.axes,completed:d.completed,answers:d.answers,ai_responses:d.aiResponses,journal_entries:d.journalEntries,guide_completed:d.guideCompleted,guide_answers:d.guideAnswers,guide_checkins:d.guideCheckins,jalim_entries:d.jalimEntries||[],questionnaire_answers:d.questionnaireAnswers||{},questionnaire_submitted:d.questionnaireSubmitted||null,problematiques:d.problematiques||[],restrictions:d.restrictions||'',allergies:d.allergies||'',ethique:d.ethique||[],objectif_mois:d.objectifMois||'',objectif_semaine:d.objectifSemaine||'',courses_checked:d.coursesChecked||[],courses_texte:d.coursesTexte||'',analyses:d.analyses||[],phyto:d.phyto||'',psycho:d.psycho||'',alimentation_privilegie:d.alimentationPrivilegie||'',sommeil:d.sommeil||'',sport:d.sport||'',hygiene:d.hygiene||'',psycho_question:d.psychoQuestion||'',assigned_exos:d.assignedExos||[],tracker_daily:d.trackerDaily||{},complements_done:d.complementsDone||{},reflexion_semaine:d.reflexionSemaine||''};
+  const{error}=await sb.from('clients').update(update).eq('code',code);
+  if(error)console.error('setClientData error:',error);
+}
+async function getAllClients(){
+  const{data}=await sb.from('clients').select('prenom,code,created_at').order('created_at',{ascending:false});
+  return data||[];
+}
+function getClientDataCurrent(){return clientCache;}
+
+// ── MESSAGES ──
+async function getMessages(code){const{data}=await sb.from('messages').select('*').eq('client_code',code).order('created_at',{ascending:true});return data||[];}
+async function sendMessage(code,text,sender){await sb.from('messages').insert({client_code:code,text,sender,read:false});}
+async function markMessagesRead(code,forSender){const other=forSender==='lucie'?'client':'lucie';await sb.from('messages').update({read:true}).eq('client_code',code).eq('sender',other).eq('read',false);}
+async function getUnreadCount(code,forSender){const other=forSender==='lucie'?'client':'lucie';const{count}=await sb.from('messages').select('*',{count:'exact',head:true}).eq('client_code',code).eq('sender',other).eq('read',false);return count||0;}
+function formatMsgTime(ts){const d=new Date(ts);const diff=Date.now()-d;return diff<86400000?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});}
+function renderMessages(msgs,viewer){
+  if(!msgs.length)return'<div class="chat-empty">Aucun message pour l\'instant 🌿<br><span style="font-size:13px;margin-top:6px;display:block;">Commence la conversation !</span></div>';
+  let html='',lastDate='';
+  msgs.forEach(m=>{
+    const d=new Date(m.created_at).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    if(d!==lastDate){html+=`<div class="msg-date-sep">${d}</div>`;lastDate=d;}
+    const isMe=m.sender===viewer;
+    const side=isMe?(viewer==='lucie'?'from-lucie':'from-client'):(viewer==='lucie'?'from-client':'from-lucie');
+    html+=`<div class="msg ${side}"><div class="msg-bubble">${m.text.replace(/\n/g,'<br>')}</div><div class="msg-time">${formatMsgTime(m.created_at)}</div></div>`;
+  });
+  return html;
+}
+function scrollBottom(id){const el=document.getElementById(id);if(el)setTimeout(()=>{el.scrollTop=el.scrollHeight;},50);}
+
+// ── LOGIN ──
+let isAdminMode=false;
+function toggleAdminMode(){
+  isAdminMode=!isAdminMode;
+  document.getElementById('login-title').textContent=isAdminMode?'Accès praticienne':'Accéder à mon espace';
+  document.getElementById('login-desc').textContent=isAdminMode?'Entre ton code praticienne.':'Entre ton code donné par Lucie.';
+  document.getElementById('login-note').textContent=isAdminMode?'Réservé à Lucie 🌿':'Code fourni par Lucie 🌿';
+  document.querySelector('.login-switch a').textContent=isAdminMode?'Accès cliente':'Accès praticienne';
+  document.getElementById('inp-code').value='';
+}
+async function handleLogin(){
+  const code=document.getElementById('inp-code').value.trim().toUpperCase();
+  if(!code){alert('Entre ton code 🌿');return;}
+  if(code===ADMIN_CODE){currentMode='admin';document.getElementById('screen-login').style.display='none';document.getElementById('screen-admin').style.display='block';await renderAdmin();return;}
+  const btn=document.querySelector('.btn-main');btn.textContent='Connexion...';btn.disabled=true;
+  const clientData=await getClientData(code);
+  btn.textContent='Entrer →';btn.disabled=false;
+  if(!clientData){alert('Code introuvable. Vérifie avec Lucie 🌿');return;}
+  currentMode='client';currentClientCode=code;clientCache=clientData;
+  document.getElementById('screen-login').style.display='none';
+  document.getElementById('screen-app').style.display='block';
+  initClientApp(clientData);subscribeToMessages(code);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('screen-login').style.display!=='none')handleLogin();});
+function logout(){
+  if(msgSubscription){sb.removeChannel(msgSubscription);msgSubscription=null;}
+  currentMode=null;currentClientCode=null;adminSelectedCode=null;
+  document.getElementById('screen-admin').style.display='none';
+  document.getElementById('screen-app').style.display='none';
+  document.getElementById('screen-login').style.display='flex';
+  document.getElementById('inp-code').value='';
+}
+
+// ── ADMIN ──
+function switchAdminTab(name,el){
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.admin-tab-content').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');document.getElementById('tab-'+name).classList.add('active');
+  if(name==='messages')renderAdminChatList();
+  if(name==='questionnaires')renderAdminQuestionnaires();
+}
+function generateCode(p){return p.toUpperCase().replace(/\s/g,'').substring(0,6)+Math.floor(1000+Math.random()*9000);}
+document.getElementById('new-prenom').addEventListener('input',function(){if(this.value.trim())document.getElementById('new-code').value=generateCode(this.value.trim());});
+async function createClient(){
+  const prenom=document.getElementById('new-prenom').value.trim();
+  const code=document.getElementById('new-code').value.trim().toUpperCase();
+  const protocole=document.getElementById('new-protocole').value.trim();
+  const axes=document.getElementById('new-axes').value.trim();
+  if(!prenom||!code){alert('Prénom et code obligatoires');return;}
+  const btn=document.querySelector('.btn-create');btn.textContent='Création...';btn.disabled=true;
+  const{error}=await sb.from('clients').insert({prenom,code,protocole:protocole||'',axes:axes?axes.split(',').map(a=>a.trim()):[],completed:[],answers:{},ai_responses:{},journal_entries:[],guide_completed:[],guide_answers:{},guide_checkins:{}});
+  btn.textContent='Créer l\'espace cliente →';btn.disabled=false;
+  if(error){alert('Erreur : '+error.message);return;}
+  ['new-prenom','new-code','new-protocole','new-axes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('created-code').textContent=code;
+  const banner=document.getElementById('create-success');banner.classList.add('show');setTimeout(()=>banner.classList.remove('show'),6000);
+  await renderAdmin();
+}
+async function renderAdmin(){
+  const clients=await getAllClients();const grid=document.getElementById('clients-grid');
+  if(!clients.length){grid.innerHTML='<p style="font-family:\'Caveat\',cursive;font-size:15px;color:var(--ink-faint);">Aucune cliente.</p>';return;}
+  const rows=await Promise.all(clients.map(async c=>{
+    const data=await getClientData(c.code);
+    const done=data?data.completed.length:0;
+    const gdone=data?data.guideCompleted.length:0;
+    const unread=await getUnreadCount(c.code,'lucie');
+    return`<div class="client-card ${unread>0?'has-unread':''}">
+      <div class="cc-av">${c.prenom[0].toLowerCase()}</div>
+      <div class="cc-info">
+        <div class="cc-name">${c.prenom} ${unread>0?`<span style="font-size:11px;background:var(--warm);color:white;padding:2px 7px;font-family:'Caveat',cursive;margin-left:6px;">${unread} nouveau${unread>1?'x':''}</span>`:''}</div>
+        <div class="cc-code">Code : ${c.code}</div>
+        <div class="cc-progress">${done}/14 exercices · ${gdone}/9 semaines guide</div>
+      </div>
+      <div class="cc-actions">
+        <button class="btn-sm" onclick="openAdminChat('${c.code}','${c.prenom}')">💬</button>
+        <button class="btn-sm primary" onclick="openEditModal('${c.code}')">Modifier</button>
+        <button class="btn-sm" onclick="deleteClient('${c.code}')">Supprimer</button>
+      </div>
+    </div>`;
+  }));
+  grid.innerHTML=rows.join('');
+}
+async function renderAdminChatList(){
+  const clients=await getAllClients();const list=document.getElementById('admin-chat-list');
+  if(!clients.length){list.innerHTML='<div style="padding:16px;font-family:\'Caveat\',cursive;font-size:14px;color:var(--ink-faint);">Aucune cliente</div>';return;}
+  const items=await Promise.all(clients.map(async c=>{
+    const msgs=await getMessages(c.code);const last=msgs[msgs.length-1];
+    const unread=await getUnreadCount(c.code,'lucie');
+    return{code:c.code,prenom:c.prenom,preview:last?last.text.substring(0,38)+'…':'Pas encore de messages',unread};
+  }));
+  list.innerHTML=items.map(i=>`<div class="chat-list-item ${adminSelectedCode===i.code?'active':''}" onclick="openAdminChat('${i.code}','${i.prenom}')">
+    ${i.unread>0?'<div class="cli-unread"></div>':''}
+    <div class="cli-name">${i.prenom}</div>
+    <div class="cli-preview">${i.preview}</div>
+  </div>`).join('');
+}
+async function openAdminChat(code,prenom){
+  adminSelectedCode=code;
+  const tab=document.querySelector('.admin-tab:nth-child(2)');
+  if(!document.getElementById('tab-messages').classList.contains('active'))switchAdminTab('messages',tab);
+  await renderAdminChatList();
+  const msgs=await getMessages(code);await markMessagesRead(code,'lucie');
+  const main=document.getElementById('admin-chat-main');
+  main.innerHTML=`
+    <div class="chat-header">
+      <div class="chat-header-av">${prenom[0].toLowerCase()}</div>
+      <div><div class="chat-header-name">${prenom}</div><div class="chat-header-sub">Cliente · mon.alimotion</div></div>
+    </div>
+    <div class="chat-messages" id="admin-msgs">${renderMessages(msgs,'lucie')}</div>
+    <div class="chat-input-area">
+      <textarea id="admin-msg-input" placeholder="Répondre à ${prenom}..." rows="1" onkeydown="handleAdminMsgKey(event)"></textarea>
+      <button class="btn-send" onclick="sendAdminMessage()">Envoyer →</button>
+    </div>`;
+  scrollBottom('admin-msgs');
+  if(msgSubscription)sb.removeChannel(msgSubscription);
+  msgSubscription=sb.channel('admin-'+code)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`client_code=eq.${code}`},async()=>{
+      const u=await getMessages(code);await markMessagesRead(code,'lucie');
+      document.getElementById('admin-msgs').innerHTML=renderMessages(u,'lucie');
+      scrollBottom('admin-msgs');renderAdminChatList();
+    }).subscribe();
+}
+async function sendAdminMessage(){
+  const inp=document.getElementById('admin-msg-input');const text=inp?.value.trim();
+  if(!text||!adminSelectedCode)return;
+  inp.value='';
+  try{await sendMessage(adminSelectedCode,text,'lucie');}
+  catch(e){console.error('Erreur envoi admin:',e);if(inp)inp.value=text;}
+}
+function handleAdminMsgKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAdminMessage();}}
+function toggleProbl(el){el.classList.toggle('selected');}
+function toggleEthique(el){el.classList.toggle('selected');}
+
+async function openFiche(code){
+  ficheClientCode=code;
+  const data=await getClientData(code);if(!data)return;
+  document.getElementById('fiche-code').value=code;
+  document.getElementById('fiche-prenom-title').textContent=data.prenom;
+  document.getElementById('fiche-protocole').value=data.protocole||'';
+  document.getElementById('fiche-axes').value=(data.axes||[]).join(', ');
+  document.getElementById('fiche-restrictions').value=data.restrictions||'';
+  document.getElementById('fiche-allergies').value=data.allergies||'';
+  document.getElementById('fiche-objectif-mois').value=data.objectifMois||'';
+  document.getElementById('fiche-objectif-semaine').value=data.objectifSemaine||'';
+  document.getElementById('fiche-phyto').value=data.phyto||'';
+  document.getElementById('fiche-psycho').value=data.psycho||'';
+  document.getElementById('fiche-psycho-question').value=data.psychoQuestion||'';
+  document.getElementById('fiche-assigned-exos').value=(data.assignedExos||[]).join(',');
+  document.getElementById('fiche-alim-privilegie').value=data.alimentationPrivilegie||'';
+  document.getElementById('fiche-sommeil').value=data.sommeil||'';
+  document.getElementById('fiche-sport').value=data.sport||'';
+  document.getElementById('fiche-hygiene').value=data.hygiene||'';
+  document.getElementById('fiche-courses-texte').value=data.coursesTexte||'';
+  document.querySelectorAll('#fiche-probls .fiche-tag').forEach(b=>{
+    b.classList.toggle('selected',(data.problematiques||[]).includes(b.dataset.val));
+  });
+  document.querySelectorAll('#fiche-ethique .fiche-tag').forEach(b=>{
+    b.classList.toggle('selected',(data.ethique||[]).includes(b.dataset.val));
+  });
+  document.getElementById('admin-fiche').classList.add('open');
+  window.scrollTo(0,0);
+}
+function closeFiche(){document.getElementById('admin-fiche').classList.remove('open');}
+async function saveFiche(){
+  const code=ficheClientCode||document.getElementById('fiche-code').value;
+  if(!code){console.error('No code found');return;}
+  const data=getClientDataCurrent()||await getClientData(code);
+  if(!data){alert('Erreur : cliente introuvable');return;}
+  data.protocole=document.getElementById('fiche-protocole').value.trim();
+  data.axes=document.getElementById('fiche-axes').value.split(',').map(a=>a.trim()).filter(Boolean);
+  data.restrictions=document.getElementById('fiche-restrictions').value.trim();
+  data.allergies=document.getElementById('fiche-allergies').value.trim();
+  data.objectifMois=document.getElementById('fiche-objectif-mois').value.trim();
+  data.objectifSemaine=document.getElementById('fiche-objectif-semaine').value.trim();
+  data.phyto=document.getElementById('fiche-phyto').value.trim();
+  data.psycho=document.getElementById('fiche-psycho').value.trim();
+  data.psychoQuestion=document.getElementById('fiche-psycho-question').value.trim();
+  data.assignedExos=document.getElementById('fiche-assigned-exos').value.split(',').map(n=>parseInt(n.trim())).filter(n=>!isNaN(n)&&n>0);
+  data.alimentationPrivilegie=document.getElementById('fiche-alim-privilegie').value.trim();
+  data.sommeil=document.getElementById('fiche-sommeil').value.trim();
+  data.sport=document.getElementById('fiche-sport').value.trim();
+  data.hygiene=document.getElementById('fiche-hygiene').value.trim();
+  data.coursesTexte=document.getElementById('fiche-courses-texte').value.trim();
+  data.problematiques=[...document.querySelectorAll('#fiche-probls .fiche-tag.selected')].map(b=>b.dataset.val);
+  data.ethique=[...document.querySelectorAll('#fiche-ethique .fiche-tag.selected')].map(b=>b.dataset.val);
+  const{error}=await sb.from('clients').update({
+    protocole:data.protocole,axes:data.axes,restrictions:data.restrictions,allergies:data.allergies,
+    objectif_mois:data.objectifMois,objectif_semaine:data.objectifSemaine,phyto:data.phyto,
+    psycho:data.psycho,psycho_question:data.psychoQuestion,assigned_exos:data.assignedExos,
+    alimentation_privilegie:data.alimentationPrivilegie,sommeil:data.sommeil,sport:data.sport,
+    hygiene:data.hygiene,problematiques:data.problematiques,ethique:data.ethique,
+    courses_texte:data.coursesTexte||''
+  }).eq('code',code);
+  if(error){console.error('Save error:',error);alert('Erreur sauvegarde : '+error.message);return;}
+  clientCache=data;
+  const btn=document.querySelector('.fiche-save');
+  if(btn){btn.textContent='✅ Enregistré !';setTimeout(()=>btn.textContent='Enregistrer →',2000);}
+  else{alert('✅ Enregistré !');}
+}
+
+// Keep old modal functions as stubs
+function openEditModal(code){openFiche(code);}
+function closeModal(){closeFiche();}
+async function saveClientEdit(){await saveFiche();}
+async function deleteClient(code){
+  if(!confirm('Supprimer cette cliente ?'))return;
+  await sb.from('clients').delete().eq('code',code);
+  await sb.from('messages').delete().eq('client_code',code);
+  await renderAdmin();
+}
+
+// ── CLIENT APP ──
+function initClientApp(data){
+  document.getElementById('u-name').textContent=data.prenom;
+  document.getElementById('u-av').textContent=data.prenom[0].toLowerCase();
+  if(data.protocole){
+    document.getElementById('protocol-card').style.display='block';
+    document.getElementById('pc-text').textContent=data.protocole;
+    document.getElementById('pc-axes').innerHTML=(data.axes||[]).map(a=>`<span class="pc-axe">${a}</span>`).join('');
+  }
+  renderSidebar(data);renderDashboard(data);renderExoList(data);renderGuideList(data);renderJournalList(data);checkUnreadMessages();
+  intakeStep=0;intakeAnswers=data.questionnaireAnswers||{};intakeOptSelections={};
+  // Pre-fill opt selections from saved answers
+  INTAKE_SECTIONS.forEach(s=>s.questions.forEach(q=>{if((q.type==='opts'||q.type==='scale')&&intakeAnswers[q.id])intakeOptSelections[q.id]=intakeAnswers[q.id];}));
+}
+async function checkUnreadMessages(){
+  const count=await getUnreadCount(currentClientCode,'client');
+  const dot=document.getElementById('nav-unread');if(dot)dot.style.display=count>0?'block':'none';
+  const mn=document.getElementById('mnav-messages');if(mn){const ex=mn.querySelector('.mnav-dot');if(count>0&&!ex){const d=document.createElement('div');d.className='mnav-dot';mn.appendChild(d);}else if(count===0&&ex)ex.remove();}
+}
+function subscribeToMessages(code){
+  if(msgSubscription)sb.removeChannel(msgSubscription);
+  msgSubscription=sb.channel('client-'+code)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`client_code=eq.${code}`},async(p)=>{
+      if(p.new.sender==='lucie'){checkUnreadMessages();if(document.getElementById('page-messages').classList.contains('active'))loadClientChat();}
+    }).subscribe();
+}
+async function loadClientChat(){
+  if(!currentClientCode)return;
+  try{
+    const msgs=await getMessages(currentClientCode);
+    await markMessagesRead(currentClientCode,'client');
+    const msgsEl=document.getElementById('client-msgs');
+    if(msgsEl){
+      msgsEl.innerHTML=renderMessages(msgs,'client');
+      scrollBottom('client-msgs');
+    }
+    checkUnreadMessages();
+  }catch(e){
+    console.error('loadClientChat error:',e);
+    const msgsEl=document.getElementById('client-msgs');
+    if(msgsEl)msgsEl.innerHTML='<div class="chat-empty" style="color:var(--warm);">Erreur de chargement. Rafraîchis la page 🌿</div>';
+  }
+}
+async function sendClientMessage(){
+  const inp=document.getElementById('client-msg-input');
+  if(!inp)return;
+  const text=inp.value.trim();
+  if(!text)return;
+  if(!currentClientCode){
+    console.error('sendClientMessage: no currentClientCode');
+    return;
+  }
+  const savedText=inp.value;
+  inp.value='';
+  try{
+    const result=await sb.from('messages').insert({client_code:currentClientCode,text,sender:'client',read:false});
+    if(result.error){
+      console.error('Message insert error:',result.error);
+      inp.value=savedText;
+      alert('Erreur d\'envoi : '+result.error.message);
+      return;
+    }
+    await loadClientChat();
+  }catch(e){
+    console.error('sendClientMessage exception:',e);
+    inp.value=savedText;
+  }
+}
+function handleMsgKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendClientMessage();}}
+
+// ── SIDEBAR + DASHBOARD ──
+function renderSidebar(data){
+  const el=document.getElementById('sb-exos');
+  if(!el)return;
+  el.innerHTML=EXOS.map(e=>{
+    const done=data.completed.includes(e.id);
+    const unlocked=e.id===1||data.completed.includes(e.id-1);
+    const cls=done?'exo-done':!unlocked?'exo-locked':'';
+    return`<div class="nav-item ${cls}" onclick="${unlocked?`openExo(${e.id})`:''}">
+      <div class="ni-num">${done?'✓':e.id}</div>
+      <span style="font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${e.title}</span>
+    </div>`;
+  }).join('');
+}
+function renderDashboard(data){
+  const done=data.completed.length;const gdone=data.guideCompleted.length;
+  document.getElementById('d-done').textContent=done+'/14';
+  document.getElementById('d-bar').style.width=Math.round(done/14*100)+'%';
+  document.getElementById('d-guide').textContent='S'+gdone+'/9';
+  document.getElementById('d-guide-bar').style.width=Math.round(gdone/9*100)+'%';
+  document.getElementById('d-journal').textContent=data.journalEntries.length;
+}
+
+// ── EXERCICES ──
+function renderExoList(data){
+  let html='';
+  EXOS.forEach(e=>{
+    if(e.phase)html+=`<div class="phase-hdr">${e.phase}</div>`;
+    const done=data.completed.includes(e.id);const unlocked=e.id===1||data.completed.includes(e.id-1);
+    const cls=done?'exo-row-done':!unlocked?'exo-row exo-row-locked':'exo-row-active';
+    const badge=done?'<span class="exo-bdg bdg-done">✓ Fait</span>':!unlocked?'<span class="exo-bdg bdg-lock">🔒</span>':e.id===data.completed.length+1?'<span class="exo-bdg bdg-next">À faire</span>':'<span class="exo-bdg bdg-todo">Disponible</span>';
+    html+=`<div class="exo-row ${cls}" onclick="${unlocked?`openExo(${e.id})`:''}">
+      <div class="exo-n">${done?'✓':e.id}</div>
+      <div class="exo-info"><div class="exo-title">${e.icon} ${e.title}</div><div class="exo-desc">${e.desc}</div></div>${badge}
+    </div>`;
+  });
+  document.getElementById('exo-list').innerHTML=html;
+}
+function openNextExo(){const d=getClientDataCurrent();const n=d.completed.length+1;if(n<=14)openExo(n);}
+function openExo(id){
+  const exo=EXOS[id-1];const data=getClientDataCurrent();
+  const saved=data.answers[id]||{};const ai=data.aiResponses[id]||'';const done=data.completed.includes(id);
+  const qs=exo.questions.map((q,i)=>`<div class="q-item"><label>${q}</label><textarea placeholder="Écris ici..." id="q-${id}-${i}">${saved[i]||''}</textarea></div>`).join('');
+  document.getElementById('exo-detail').innerHTML=`
+    <button class="back-btn" onclick="goPage('exercises',null)">← Retour</button>
+    <div class="exo-hdr"><span class="exo-num-badge">✦ Exercice ${id} / 14</span><h2>${exo.icon} ${exo.title}</h2><p>${exo.desc}</p></div>
+    <div class="q-list">${qs}</div>
+    <div class="ai-box ${ai?'show':''}" id="ai-box">
+      <div class="ai-paper"><div class="ai-lbl">✦ MESSAGE DE LUCIE</div><div class="ai-txt" id="ai-txt">${ai}</div></div>
+    </div>
+    <div class="exo-btns">
+      <button class="btn-lucie" id="btn-ai" onclick="askLucie(${id})">${ai?'Relire le message ✨':'Envoyer à Lucie ✨'}</button>
+      ${!done?`<button class="btn-done" onclick="markDone(${id})">✓ Exercice complété</button>`:'<span style="font-family:\'Caveat\',cursive;font-size:16px;color:var(--forest);">✓ Complété</span>'}
+    </div>`;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-exo').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  window.scrollTo(0,0);
+}
+async function saveAnswers(id){
+  const exo=EXOS[id-1];const answers={};
+  exo.questions.forEach((_,i)=>{const el=document.getElementById(`q-${id}-${i}`);if(el)answers[i]=el.value;});
+  const data=getClientDataCurrent();data.answers[id]=answers;await setClientData(currentClientCode,data);return answers;
+}
+async function askLucie(id){
+  const answers=await saveAnswers(id);const exo=EXOS[id-1];
+  const allText=Object.values(answers).filter(a=>a.trim()).join('\n\n');
+  if(!allText){alert('Écris quelque chose d\'abord 🌿');return;}
+  const btn=document.getElementById('btn-ai');btn.disabled=true;btn.innerHTML='Lucie prépare ton message<span class="dot-loading"></span>';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:exo.prompt,messages:[{role:'user',content:`Prénom : ${getClientDataCurrent().prenom}\n\nRéponses à "${exo.title}" :\n\n${allText}`}]})});
+    const d=await res.json();const text=d.content?.map(c=>c.text||'').join('')||'Bravo pour cet exercice 🌿';
+    const data=getClientDataCurrent();data.aiResponses[id]=text;await setClientData(currentClientCode,data);
+    document.getElementById('ai-txt').textContent=text;document.getElementById('ai-box').classList.add('show');btn.textContent='Relire le message ✨';
+  }catch(e){document.getElementById('ai-txt').textContent='Souci de connexion 🌿';document.getElementById('ai-box').classList.add('show');btn.textContent='Réessayer ✨';}
+  btn.disabled=false;
+}
+async function markDone(id){
+  await saveAnswers(id);const data=getClientDataCurrent();
+  if(!data.completed.includes(id)){data.completed.push(id);await setClientData(currentClientCode,data);}
+  renderSidebar(data);renderDashboard(data);renderExoList(data);
+  if(id<14)setTimeout(()=>openExo(id+1),400);else goPage('dashboard',document.querySelector('.nav-item'));
+}
+
+// ── GUIDE ──
+function renderGuideList(data){
+  const el=document.getElementById('guide-list');
+  el.innerHTML=SEMAINES.map(s=>{
+    const done=data.guideCompleted.includes(s.id);
+    const unlocked=s.id===1||data.guideCompleted.includes(s.id-1);
+    const cls=done?'s-done':!unlocked?'s-locked':'s-active';
+    const badge=done?'<span class="s-bdg bdg-done">✓ Fait</span>':!unlocked?'<span class="s-bdg bdg-lock">🔒</span>':s.id===data.guideCompleted.length+1?'<span class="s-bdg bdg-next">Cette semaine</span>':'<span class="s-bdg bdg-todo">Disponible</span>';
+    return`<div class="semaine-row ${cls}" onclick="${unlocked?`openSemaine(${s.id})`:''}">
+      <div class="s-num"><span>S</span><strong>${done?'✓':s.id}</strong></div>
+      <div class="s-info"><div class="s-title">${s.titre}</div><div class="s-desc">${s.desc}</div></div>${badge}
+    </div>`;
+  }).join('');
+}
+function openNextSemaine(){const d=getClientDataCurrent();const n=d.guideCompleted.length+1;if(n<=9)openSemaine(n);}
+function openSemaine(id){
+  const s=SEMAINES[id-1];const data=getClientDataCurrent();
+  const savedPratique=data.guideAnswers[id]||'';
+  const savedCheckins=data.guideCheckins[id]||{};
+  const done=data.guideCompleted.includes(id);
+
+  // Build content blocks
+  let contenuHtml='';
+  s.contenu.forEach(block=>{
+    if(block.type==='texte'){
+      const corps=block.corps.replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>');
+      contenuHtml+=`<div class="guide-section"><div class="guide-section-label">✦ THÉORIE</div><h3>${block.titre}</h3><div class="guide-body"><p>${corps}</p></div></div>`;
+    } else if(block.type==='highlight'){
+      const corps=block.corps.replace(/\n/g,'<br>');
+      contenuHtml+=`<div class="guide-section"><div class="guide-body"><div class="highlight">${corps}</div></div></div>`;
+    }
+  });
+
+  // Build checkin
+  let checkinHtml=s.checkin.map(ci=>{
+    if(ci.type==='scale'){
+      const btns=Array.from({length:ci.max},(_,i)=>{
+        const v=i+1;const sel=savedCheckins[ci.id]==v;
+        return`<button class="checkin-scale-btn ${sel?'selected':''}" onclick="selectCheckin('${id}','${ci.id}',${v},this,'scale')">${v}</button>`;
+      }).join('');
+      return`<div class="checkin-item"><label>${ci.label}</label><div class="checkin-scale">${btns}</div></div>`;
+    }
+    const opts=ci.opts.map(o=>{const sel=savedCheckins[ci.id]===o;return`<button class="checkin-opt ${sel?'selected':''}" onclick="selectCheckin('${id}','${ci.id}','${o.replace(/'/g,"\\'")}',this,'opt')">${o}</button>`;}).join('');
+    return`<div class="checkin-item"><label>${ci.label}</label><div class="checkin-options">${opts}</div></div>`;
+  }).join('');
+
+  document.getElementById('semaine-detail').innerHTML=`
+    <button class="back-btn" onclick="goPage('guide',null)">← Retour</button>
+    <div class="exo-hdr">
+      <span class="exo-num-badge">✦ Semaine ${id} / 9</span>
+      <h2>📖 ${s.titre}</h2>
+      <p>${s.desc}</p>
+    </div>
+    ${contenuHtml}
+    <div class="guide-pratique">
+      <h4>✦ Pratique de la semaine — ${s.pratique.titre}</h4>
+      <p>${s.pratique.desc}</p>
+      <p style="margin-top:8px;font-size:13px;">Tu peux aussi utiliser ton <span class="journal-link" onclick="goPage('journal',null)">📓 journal libre →</span> pour noter au quotidien.</p>
+      <textarea id="guide-pratique-${id}" placeholder="${s.pratique.placeholder}">${savedPratique}</textarea>
+      <div class="guide-btns">
+        <button class="btn-lucie" onclick="savePratique(${id},this)">Sauvegarder ✨</button>
+      </div>
+    </div>
+    <div class="guide-checkin">
+      <h4>Check-in de fin de semaine</h4>
+      <div class="checkin-items">${checkinHtml}</div>
+      <div class="guide-btns">
+        ${!done?`<button class="btn-done" onclick="markSemaineDone(${id})">✓ Semaine terminée</button>`:'<span style="font-family:\'Caveat\',cursive;font-size:16px;color:var(--forest);">✓ Semaine complétée</span>'}
+      </div>
+    </div>`;
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-semaine').classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  window.scrollTo(0,0);
+}
+function selectCheckin(sId,ciId,val,el,type){
+  const data=getClientDataCurrent();
+  if(!data.guideCheckins[sId])data.guideCheckins[sId]={};
+  data.guideCheckins[sId][ciId]=val;
+  // Update UI
+  const parent=el.closest(type==='scale'?'.checkin-scale':'.checkin-options');
+  parent.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  setClientData(currentClientCode,data);
+}
+async function savePratique(id,btn){
+  const text=document.getElementById(`guide-pratique-${id}`)?.value||'';
+  const data=getClientDataCurrent();data.guideAnswers[id]=text;
+  await setClientData(currentClientCode,data);
+  if(btn){btn.textContent='Sauvegardé ✓';setTimeout(()=>btn.textContent='Sauvegarder ✨',2000);}
+}
+async function markSemaineDone(id){
+  const praText=document.getElementById(`guide-pratique-${id}`)?.value||'';
+  const data=getClientDataCurrent();data.guideAnswers[id]=praText;
+  if(!data.guideCompleted.includes(id)){data.guideCompleted.push(id);}
+  await setClientData(currentClientCode,data);
+  renderGuideList(data);renderDashboard(data);
+  if(id<9)setTimeout(()=>openSemaine(id+1),400);else goPage('guide',null);
+}
+
+// ── JOURNAL ──
+async function saveJournal(){
+  const text=document.getElementById('j-input').value.trim();if(!text)return;
+  const data=getClientDataCurrent();
+  const date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  data.journalEntries.push({date:date.charAt(0).toUpperCase()+date.slice(1),text});
+  await setClientData(currentClientCode,data);
+  document.getElementById('j-input').value='';renderJournalList(data);renderDashboard(data);
+}
+function renderJournalList(data){
+  const el=document.getElementById('j-list');
+  if(!data.journalEntries.length){el.innerHTML='<p style="font-family:\'Caveat\',cursive;font-size:15px;color:var(--ink-faint);text-align:center;padding:24px;">Aucune entrée pour l\'instant 🌿</p>';return;}
+  el.innerHTML=[...data.journalEntries].reverse().map(e=>`<div class="j-entry"><div class="j-date">✦ ${e.date}</div><div class="j-text">${e.text.replace(/\n/g,'<br>')}</div></div>`).join('');
+}
+
+// ── JOURNAL ALIMENTAIRE ──
+let jaState={type:null,faim:null,satiete:null,vitesse:null,ressenti:null};
+function selectJaType(val,el){
+  jaState.type=val;
+  document.querySelectorAll('.ja-type-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectJaScale(field,val,el){
+  jaState[field]=val;
+  const btns=el.closest('.ja-scale-btns');
+  btns.querySelectorAll('.ja-scale-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectJaVitesse(val,el){
+  jaState.vitesse=val;
+  document.querySelectorAll('.ja-vitesse-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectJaRessenti(val,el){
+  jaState.ressenti=val;
+  document.querySelectorAll('.ja-ressenti-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+async function saveJalim(){
+  const mange=document.getElementById('ja-mange')?.value.trim();
+  const emotions=document.getElementById('ja-emotions')?.value.trim();
+  const heure=document.getElementById('ja-heure')?.value;
+  if(!jaState.type){alert('Indique le type de repas 🌿');return;}
+  const data=getClientDataCurrent();
+  if(!data.jalimEntries)data.jalimEntries=[];
+  const entry={
+    id:Date.now(),
+    date:new Date().toISOString(),
+    type:jaState.type,
+    heure:heure||'',
+    mange:mange||'',
+    faim:jaState.faim,
+    satiete:jaState.satiete,
+    vitesse:jaState.vitesse,
+    ressenti:jaState.ressenti,
+    emotions:emotions||''
+  };
+  // Keep only last 15 days
+  const cutoff=new Date();cutoff.setDate(cutoff.getDate()-15);
+  data.jalimEntries=data.jalimEntries.filter(e=>new Date(e.date)>cutoff);
+  data.jalimEntries.push(entry);
+  await setClientData(currentClientCode,data);
+  // Reset form
+  document.getElementById('ja-mange').value='';
+  document.getElementById('ja-emotions').value='';
+  document.getElementById('ja-heure').value='';
+  document.querySelectorAll('.ja-type-btn,.ja-scale-btn,.ja-vitesse-btn,.ja-ressenti-btn').forEach(b=>b.classList.remove('selected'));
+  jaState={type:null,faim:null,satiete:null,vitesse:null,ressenti:null};
+  renderJalimList(data);
+}
+function renderJalimList(data){
+  if(!data.jalimEntries)data.jalimEntries=[];
+  const el=document.getElementById('ja-list');
+  const cd=document.getElementById('ja-countdown');
+  if(!el)return;
+  // Show countdown info
+  const oldest=data.jalimEntries.length?new Date(data.jalimEntries[0].date):null;
+  if(oldest&&cd){
+    const expires=new Date(oldest);expires.setDate(expires.getDate()+15);
+    const daysLeft=Math.max(0,Math.ceil((expires-new Date())/(1000*60*60*24)));
+    cd.textContent=`${data.jalimEntries.length} repas enregistré${data.jalimEntries.length>1?'s':''} · les entrées disparaissent après 15 jours`;
+  } else if(cd){cd.textContent='';}
+  if(!data.jalimEntries.length){
+    el.innerHTML='<div class="ja-empty">Aucun repas enregistré pour l\'instant.<br>Commence par noter ton prochain repas 🌿</div>';
+    return;
+  }
+  const sorted=[...data.jalimEntries].reverse();
+  let lastDay='';
+  el.innerHTML=sorted.map(e=>{
+    const d=new Date(e.date);
+    const dayStr=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+    const dayHdr=dayStr!==lastDay?`<div style="font-family:'Caveat',cursive;font-size:13px;letter-spacing:1px;color:var(--forest);margin:14px 0 6px;text-transform:uppercase;">${dayStr}</div>`:'' ;
+    lastDay=dayStr;
+    return`${dayHdr}<div class="ja-entry">
+      <div class="ja-entry-hdr">
+        <span class="ja-entry-type">${e.type}</span>
+        ${e.heure?`<span class="ja-entry-time">🕐 ${e.heure}</span>`:''}
+      </div>
+      <div class="ja-entry-body">
+        ${e.mange?`<div class="ja-entry-field full"><div class="ef-label">Ce que j'ai mangé</div><div class="ef-val">${e.mange}</div></div>`:''}
+        ${e.faim?`<div class="ja-entry-field"><div class="ef-label">Faim avant</div><div class="ef-val">${'●'.repeat(e.faim)}${'○'.repeat(10-e.faim)} <span style="font-size:13px">${e.faim}/10</span></div></div>`:''}
+        ${e.satiete?`<div class="ja-entry-field"><div class="ef-label">Satiété après</div><div class="ef-val">${'●'.repeat(e.satiete)}${'○'.repeat(10-e.satiete)} <span style="font-size:13px">${e.satiete}/10</span></div></div>`:''}
+        ${e.emotions?`<div class="ja-entry-field full"><div class="ef-label">Contexte / émotions</div><div class="ef-val">${e.emotions}</div></div>`:''}
+      </div>
+      <div class="ja-chips">
+        ${e.vitesse?`<span class="ja-chip">${e.vitesse}</span>`:''}
+        ${e.ressenti?`<span class="ja-chip warm">${e.ressenti}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── PAGE PROTOCOLE ──
+async function renderProtocole(){
+  const data=getClientDataCurrent();
+  const el=document.getElementById('protocole-content');
+  if(!el)return;
+
+  const today=new Date().toISOString().split('T')[0];
+  if(!data.trackerDaily)data.trackerDaily={};
+  if(!data.trackerDaily[today])data.trackerDaily[today]={};
+  const todayTracker=data.trackerDaily[today];
+  if(!data.complementsDone)data.complementsDone={};
+  const todayDone=data.complementsDone[today]||[];
+
+  // Parse phyto into lines
+  const phytoLines=(data.phyto||'').split('\n').map(l=>l.trim()).filter(Boolean);
+
+  // Parse hygiene into tracker items
+  const hygieneItems=[];
+  if(data.sommeil)hygieneItems.push({id:'sommeil',label:'🌙 '+data.sommeil});
+  if(data.sport)hygieneItems.push({id:'sport',label:'🏃 '+data.sport});
+  if(data.hygiene)data.hygiene.split(',').map(h=>h.trim()).filter(Boolean).forEach((h,i)=>hygieneItems.push({id:'hygiene_'+i,label:'✦ '+h}));
+
+  // Recommended exos from admin (use all 14 by default, could be filtered)
+  const EXO_NAMES=['La Lettre à mon Corps','Le Détective de mes Pensées','Tribunal des Croyances','Réécriture Narrative','Décoder ma Faim','Le Journal des Victoires','La Boussole Émotionnelle','L\'Arbre de mes Valeurs','Le Contrat avec moi-même','La Carte de mes Ressources','Défusion Cognitive','L\'Observateur Bienveillant','Reconstruction de l\'Image Corporelle','Mon Futur Moi'];
+  const assignedExos=data.assignedExos||[];
+
+  let html='';
+
+  // Objectifs
+  if(data.objectifMois||data.objectifSemaine){
+    html+=`<div class="proto-section">
+      <div class="proto-section-title">🎯 MES OBJECTIFS</div>
+      ${data.objectifMois?`<div class="proto-objectif"><div class="proto-objectif-lbl">✦ OBJECTIF DU MOIS</div><div class="proto-objectif-text">${data.objectifMois}</div></div>`:''}
+      ${data.objectifSemaine?`<div class="proto-objectif" style="background:var(--forest-mid);"><div class="proto-objectif-lbl">✦ OBJECTIF DE LA SEMAINE</div><div class="proto-objectif-text">${data.objectifSemaine}</div></div>`:''}
+    </div>`;
+  }
+
+  // Alimentation
+  if(data.alimentationPrivilegie||data.restrictions||data.allergies){
+    html+=`<div class="proto-section">
+      <div class="proto-section-title">🥗 ALIMENTATION</div>
+      ${data.alimentationPrivilegie?`<div style="margin-bottom:12px;"><div style="font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--forest);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Ce qu'on privilégie</div><div class="proto-text">${data.alimentationPrivilegie}</div></div>`:''}
+      ${data.restrictions?`<div style="margin-bottom:12px;"><div style="font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--warm);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Ce qu'on évite en ce moment</div><div class="proto-text" style="color:var(--warm);">${data.restrictions}</div></div>`:''}
+      ${data.allergies?`<div><div style="font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--ink-faint);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Allergies & intolérances</div><div class="proto-text">${data.allergies}</div></div>`:''}
+    </div>`;
+  }
+
+  // Phyto avec cases à cocher
+  if(phytoLines.length){
+    html+=`<div class="proto-section">
+      <div class="proto-section-title">🌿 MES COMPLÉMENTS DU JOUR</div>
+      <p style="font-family:'Caveat',cursive;font-size:14px;color:var(--ink-faint);margin-bottom:12px;">Coche au fur et à mesure — se remet à zéro chaque jour.</p>
+      ${phytoLines.map((line,i)=>{
+        const id='comp_'+i;
+        const isDone=todayDone.includes(id);
+        return`<div class="proto-complement">
+          <div class="proto-complement-check ${isDone?'done':''}" onclick="toggleComplement('${id}',this)">${isDone?'✓':''}</div>
+          <div class="proto-complement-name" style="${isDone?'text-decoration:line-through;opacity:.5':''}'">${line}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  // Hygiène de vie tracker
+  if(hygieneItems.length){
+    html+=`<div class="proto-section">
+      <div class="proto-section-title">🌙 HYGIÈNE DE VIE — AUJOURD'HUI</div>
+      ${hygieneItems.map(item=>{
+        const val=todayTracker[item.id]||null;
+        return`<div class="proto-tracker-row">
+          <div class="proto-tracker-label">${item.label}</div>
+          <div class="proto-tracker-btns">
+            <button class="proto-tracker-btn ${val==='oui'?'selected-oui':''}" onclick="setTracker('${item.id}','oui',this)">✓ Oui</button>
+            <button class="proto-tracker-btn ${val==='encours'?'selected-encours':''}" onclick="setTracker('${item.id}','encours',this)">~ En cours</button>
+            <button class="proto-tracker-btn ${val==='non'?'selected-non':''}" onclick="setTracker('${item.id}','non',this)">✗ Non</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  // Axe psycho
+  if(data.psycho||data.psychoQuestion||assignedExos.length){
+    html+=`<div class="proto-section">
+      <div class="proto-section-title">🧠 AXE PSYCHO — CETTE SEMAINE</div>
+      ${data.psycho?`<div style="margin-bottom:14px;"><div style="font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--forest);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;">Ce sur quoi on travaille</div><div class="proto-text">${data.psycho}</div></div>`:''}
+      ${data.psychoQuestion?`<div style="margin-bottom:14px;"><div style="font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--forest);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Question à te poser cette semaine</div><div class="proto-psycho-q">${data.psychoQuestion}</div></div>`:''}
+      ${assignedExos.length?`<div><div style="font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--forest);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Exercices assignés</div>${assignedExos.map(id=>`<div class="proto-psycho-exo" onclick="goPage('exercises',null);openExo(${id})"><div class="proto-psycho-exo-num">${id}</div><div class="proto-psycho-exo-name">${EXO_NAMES[id-1]||'Exercice '+id}</div><span style="margin-left:auto;color:var(--forest-light)">→</span></div>`).join('')}</div>`:''}
+      <div class="proto-reflexion">
+        <div style="font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--forest);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">Ma réflexion / ce que j'observe</div>
+        <textarea id="proto-reflexion-text" placeholder="Écris ce que tu remarques, ce qui bouge, ce qui résiste..." onblur="saveReflexion()">${data.reflexionSemaine||''}</textarea>
+        <button class="btn-done" style="margin-top:8px;" onclick="saveReflexion()">Enregistrer ma réflexion</button>
+      </div>
+    </div>`;
+  }
+
+  if(!html){
+    html=`<div class="ja-empty">Ton protocole sera disponible une fois que Lucie l'aura complété. 🌿<br>En attendant, commence par remplir ton questionnaire !</div>`;
+  }
+
+  el.innerHTML=html;
+}
+
+async function toggleComplement(id,el){
+  const data=getClientDataCurrent();
+  const today=new Date().toISOString().split('T')[0];
+  if(!data.complementsDone)data.complementsDone={};
+  if(!data.complementsDone[today])data.complementsDone[today]=[];
+  const arr=data.complementsDone[today];
+  const idx=arr.indexOf(id);
+  if(idx===-1){arr.push(id);el.classList.add('done');el.textContent='✓';el.nextElementSibling.style.textDecoration='line-through';el.nextElementSibling.style.opacity='.5';}
+  else{arr.splice(idx,1);el.classList.remove('done');el.textContent='';el.nextElementSibling.style.textDecoration='';el.nextElementSibling.style.opacity='';}
+  await setClientData(currentClientCode,data);
+}
+
+async function setTracker(id,val,el){
+  const data=getClientDataCurrent();
+  const today=new Date().toISOString().split('T')[0];
+  if(!data.trackerDaily)data.trackerDaily={};
+  if(!data.trackerDaily[today])data.trackerDaily[today]={};
+  data.trackerDaily[today][id]=val;
+  // Update UI
+  el.closest('.proto-tracker-btns').querySelectorAll('.proto-tracker-btn').forEach(b=>{
+    b.classList.remove('selected-oui','selected-encours','selected-non');
+  });
+  el.classList.add('selected-'+val);
+  await setClientData(currentClientCode,data);
+}
+
+async function saveReflexion(){
+  const text=document.getElementById('proto-reflexion-text')?.value;
+  if(text===undefined)return;
+  const data=getClientDataCurrent();
+  data.reflexionSemaine=text;
+  await setClientData(currentClientCode,data);
+}
+
+// ── ANALYSES SANGUINES ──
+async function saveAnalyse(){
+  const texte=document.getElementById('analyse-texte')?.value.trim();
+  const date=document.getElementById('analyse-date')?.value;
+  const fileInput=document.getElementById('analyse-file');
+  if(!texte&&!fileInput?.files?.length){alert('Ajoute du texte ou un fichier 🌿');return;}
+
+  const data=getClientDataCurrent();
+  if(!data.analyses)data.analyses=[];
+
+  const entry={id:Date.now(),date:date||new Date().toISOString().split('T')[0],texte:texte||'',fileName:''};
+
+  // Handle file — convert to base64 for storage
+  if(fileInput?.files?.length){
+    const file=fileInput.files[0];
+    entry.fileName=file.name;
+    const b64=await new Promise((res)=>{
+      const r=new FileReader();
+      r.onload=()=>res(r.result);
+      r.readAsDataURL(file);
+    });
+    entry.fileData=b64;
+  }
+
+  data.analyses.push(entry);
+  await setClientData(currentClientCode,data);
+  document.getElementById('analyse-texte').value='';
+  document.getElementById('analyse-date').value='';
+  if(fileInput)fileInput.value='';
+  renderAnalysesList(data);
+}
+
+function renderAnalysesList(data){
+  const el=document.getElementById('analyses-list');
+  if(!el)return;
+  if(!data.analyses?.length){
+    el.innerHTML='<div class="ja-empty">Aucune analyse partagée pour l\'instant 🌿</div>';
+    return;
+  }
+  el.innerHTML=[...data.analyses].reverse().map(e=>`
+    <div class="analyse-entry">
+      <div class="ae-date">✦ ${new Date(e.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div>
+      ${e.texte?`<div class="ae-text">${e.texte}</div>`:''}
+      ${e.fileName?`<a class="ae-file" href="${e.fileData||'#'}" download="${e.fileName}">📎 ${e.fileName}</a>`:''}
+    </div>`).join('');
+}
+
+// ── NAV ──
+function goPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  else{const map={dashboard:0,exercises:1,guide:2,journal:3,jalim:4,messages:5};const items=document.querySelectorAll('.sidebar .nav-item');if(map[id]!==undefined&&items[map[id]])items[map[id]].classList.add('active');}
+  if(id==='messages')loadClientChat();
+  if(id==='jalim'){const data=getClientDataCurrent();renderJalimList(data);}
+  if(id==='questionnaire')renderQuestionnaire();
+  if(id==='protocole')renderProtocole();
+  if(id==='analyses'){const data=getClientDataCurrent();renderAnalysesList(data);}
+  window.scrollTo(0,0);
+}
+function goPageMobile(id){
+  goPage(id,null);
+  document.querySelectorAll('.mobile-nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('mnav-'+id)?.classList.add('active');
+}
+</script>
+</body>
+</html>
